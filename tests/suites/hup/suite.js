@@ -132,6 +132,16 @@ const enableExternalAntenna  = async (imagePath) => {
 	}
 };
 
+// Commands that break the inactive slot, shared by the rollback tests
+// Anchored: an altboot fallback needs the full REBOOT_TIMEOUT
+const REDUCE_HEALTH_WINDOW =
+	'sed -i -e "s/^COUNT=.*/COUNT=3/" -e "s/^TIMEOUT=.*/TIMEOUT=10/" ' +
+	'$(find /mnt/sysroot/inactive/ | grep "bin/rollback-health") ; echo $?';
+const BREAK_ENGINE =
+	'ln -sf /dev/null ' +
+	'$(find /mnt/sysroot/inactive/ | grep "usr/bin/balena-engine$") ; echo $?';
+const BREAK_INIT = 'rm /mnt/sysroot/inactive/current/boot/init ; echo $?';
+
 // Executes the HUP process on the DUT
 // hostapp-update logs to stderr; redirect to keep the log
 const doHUP = async (that, test, mode, target) => {
@@ -358,6 +368,9 @@ module.exports = {
 				checkUnderVoltage: checkUnderVoltage,
 				doHUP: doHUP,
 				initDUT: initDUT,
+				REDUCE_HEALTH_WINDOW: REDUCE_HEALTH_WINDOW,
+				BREAK_ENGINE: BREAK_ENGINE,
+				BREAK_INIT: BREAK_INIT,
 			},
 		});
 
@@ -378,6 +391,7 @@ module.exports = {
 			// Also, can't access the tests object using `this.tests` to keep this from becoming hard-coded
 			this.suite.options.debug.unstable.push('Rollback tests')
 			this.suite.options.debug.unstable.push('Smoke tests')
+			this.suite.options.debug.unstable.push('Hostapp extension tests')
 			return
 		}
 
@@ -469,5 +483,6 @@ module.exports = {
 	tests: [
 		'./tests/rollbacks',
 		'./tests/smoke',
+		'./tests/extensions',
 	],
 };
