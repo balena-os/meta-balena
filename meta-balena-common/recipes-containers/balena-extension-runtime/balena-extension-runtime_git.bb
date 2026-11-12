@@ -9,7 +9,7 @@ GO_IMPORT = "github.com/balena-os/balena-extension-runtime"
 SRC_URI = "git://github.com/balena-os/balena-extension-runtime;branch=master;protocol=https \
     file://hostapp-extensions-cleanup.service \
     "
-SRCREV = "c034fe84fd2683bbc596faa2bfa168a527d0c1f6"
+SRCREV = "56ed2a688cdba465cd21c5b651c0d4cea9b64b35"
 PV = "2.0.2+git${SRCPV}"
 
 GOPROXY ??= "https://proxy.golang.org,direct"
