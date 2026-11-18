@@ -11,6 +11,9 @@ const ext = require('../../lib/extensions');
 // The device runs the build that the release pins.
 // HE-PA-01 and HE-PA-02 need an older OS.
 
+// The first helios with hostapp extension support
+const MIN_HELIOS = [0, 28, 0];
+
 const READY = 0;
 const OVERLAYS = 1;
 const OVERRIDE = 2;
@@ -324,6 +327,68 @@ module.exports = {
 			gate.reason = 'The release carries no profile to activate';
 			this.suite.context.set({ extensionsGate: gate });
 			return;
+		}
+
+		const supervisorReleaseId = ext.stagedConfig().supervisorReleaseId;
+		if (supervisorReleaseId !== null) {
+			const image = await ext.supervisorImage(this, supervisorReleaseId);
+			test.ok(image !== null, 'Should find the main image of the pinned supervisor');
+			await ext.pinSupervisor(this, supervisorReleaseId);
+			// The API hides draft supervisor releases from the updater
+			await ext.host(
+				this,
+				'mkdir -p /run/systemd/system/update-balena-supervisor.service.d && ' +
+					'printf "[Service]\\nEnvironment=TARGET_SUPERVISOR_IMAGE=%s\\n" ' +
+					`'${image}' > /run/systemd/system/update-balena-supervisor.service.d/leviathan.conf && ` +
+					'systemctl daemon-reload',
+			);
+			// The timer applies a pin up to 75 minutes after boot
+			await ext.host(this, 'systemctl start update-balena-supervisor');
+			await test.resolves(
+				this.utils.waitUntil(
+					async () => {
+						return (
+							(await ext.host(
+								this,
+								'systemctl is-active update-balena-supervisor || true',
+							)) !== 'active'
+						);
+					},
+					false,
+					240, // 20 min
+					5000,
+				),
+				'Should finish the supervisor update',
+			);
+			// An older supervisor drops the helios port overrides
+			await test.resolves(
+				this.utils.waitUntil(
+					async () => {
+						return (
+							(await ext.host(
+								this,
+								"balena-engine inspect balena_supervisor --format '{{.Config.Image}}' || true",
+							)) === image
+						);
+					},
+					false,
+					24, // 2 min
+					5000,
+				),
+				'Should run the pinned supervisor image',
+			);
+			// The old core-next can answer until the new one starts
+			await test.resolves(
+				this.utils.waitUntil(
+					async () => {
+						return ext.atLeast(await ext.heliosVersion(this), MIN_HELIOS);
+					},
+					false,
+					240, // 20 min
+					5000,
+				),
+				'Should run the helios of the pinned supervisor',
+			);
 		}
 
 		// The supervisor starts core-next after it starts itself
