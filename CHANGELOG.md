@@ -1,6 +1,12 @@
 Change log
 -----------
 
+# v9.1.6
+## (2026-11-29)
+
+* hostapp: Narrow the manifest and SBOM asset globs [Kyle Harding]
+* hostapp: Drop the rpi-eeprom secure-boot-lock asset [Kyle Harding]
+
 # v9.1.5
 ## (2026-11-28)
 

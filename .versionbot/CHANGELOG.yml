@@ -1,4 +1,37 @@
 - commits:
+    - subject: "hostapp: Narrow the manifest and SBOM asset globs"
+      hash: 9cdf32c1dcf3fe6c1c96526782521f6db14bc5ef
+      body: |
+        Hostapp and extension images share build/tmp/deploy, so the wide globs
+        attached timestamped manifest copies and extension manifests and SBOMs
+        as hostapp release assets.
+
+        Match only the balena-image* manifest link names (hostapp, flasher,
+        initramfs, bootloader-initramfs) and the balena-image* SBOMs.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Kyle Harding <kyle@balena.io>
+        signed-off-by: Kyle Harding <kyle@balena.io>
+      author: Kyle Harding
+      nested: []
+    - subject: "hostapp: Drop the rpi-eeprom secure-boot-lock asset"
+      hash: a3639f291fb8ae4e1c5d2de4c1a3442933d381cc
+      body: |
+        The secure-boot-lock output only exists on Raspberry Pi secure boot
+        builds, so it belongs in the device repo hostapp overlay rather than
+        the base composition. Device overlays append their assets to this list.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Kyle Harding <kyle@balena.io>
+        signed-off-by: Kyle Harding <kyle@balena.io>
+      author: Kyle Harding
+      nested: []
+  version: 9.1.6
+  title: ""
+  date: 2026-11-29T15:16:40.794Z
+- commits:
     - subject: "hostapp-update-hooks: replace rollback identification with variable"
       hash: d41bfb05723f6dd883b61a5d1b0583fbc20b63a8
       body: >
