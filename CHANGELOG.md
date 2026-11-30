@@ -1,6 +1,13 @@
 Change log
 -----------
 
+# v9.2.0
+## (2026-11-30)
+
+* use CONFIG_TEST_FIRMWARE to test extra firmware feature [Yann CARDAILLAC]
+* allows secureboot to use extra-firmware feature [Yann CARDAILLAC]
+* extra firmware respects the interface with the supervisor and is sanitized [Yann CARDAILLAC]
+
 # v9.1.6
 ## (2026-11-29)
 

@@ -1,4 +1,49 @@
 - commits:
+    - subject: use CONFIG_TEST_FIRMWARE to test extra firmware feature
+      hash: 9b30d967fc6a3e0bac61e9eb4dde6fa56b3fe2c9
+      body: |
+        It's not possible to pass the test on secureboot devices
+        because we can't sign the modules after building.
+        Since this is an intree kernel module, it will be signed.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+        signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+      author: Yann CARDAILLAC
+      nested: []
+    - subject: allows secureboot to use extra-firmware feature
+      hash: 194b32682c910e268af10abec42b58d17a8dd6e9
+      body: ""
+      footer:
+        Change-type: minor
+        change-type: minor
+        Signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+        signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+      author: Yann CARDAILLAC
+      nested: []
+    - subject: extra firmware respects the interface with the supervisor and is
+        sanitized
+      hash: 17d570eb0446967a879bea49a849e3bdbfc7a8bb
+      body: |
+        ALLOWED_BOOTARGS_LIST now takes only the key of the kernel argument,
+        the script os-helpers-bootloader-config verifies that the key is in
+        ALLOWED_BOOTARGS_LIST and then verifies the value.
+        In extra firmware case we verify that it points towards a docker volume.
+
+        During the initramfs, extrafw script, we verify that the path is correct
+        and points towards a docker volume directory.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+        signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+      author: Yann CARDAILLAC
+      nested: []
+  version: 9.2.0
+  title: ""
+  date: 2026-11-30T16:15:38.052Z
+- commits:
     - subject: "hostapp: Narrow the manifest and SBOM asset globs"
       hash: 9cdf32c1dcf3fe6c1c96526782521f6db14bc5ef
       body: |
