@@ -1,0 +1,22 @@
+[Unit]
+Description=Load and lock the audit ruleset
+Documentation=man:auditctl(8)
+DefaultDependencies=no
+# A separate unit rather than an ExecStartPost of auditd: a failed load shows
+# as a failed unit without taking the daemon down with it.
+Wants=balena-auditd.service
+After=balena-auditd.service
+RequiresMountsFor=/mnt/boot
+Before=shutdown.target
+Conflicts=shutdown.target
+ConditionKernelCommandLine=!audit=0
+ConditionKernelCommandLine=!audit=off
+
+[Service]
+Type=oneshot
+# The ruleset locks itself, so a second load would fail: run once per boot
+RemainAfterExit=yes
+ExecStart=@SBINDIR@/auditctl -R @BALENA_AUDIT_CONFDIR@/audit.rules
+
+[Install]
+WantedBy=multi-user.target
