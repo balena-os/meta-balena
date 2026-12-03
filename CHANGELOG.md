@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.3.1
+## (2026-12-03)
+
+* tests: cloud: remove wait for supervisor to be healthy again [Ryan Cooke]
+
 # v9.3.0
 ## (2026-12-03)
 

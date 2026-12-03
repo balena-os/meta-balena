@@ -1,4 +1,21 @@
 - commits:
+    - subject: "tests: cloud: remove wait for supervisor to be healthy again"
+      hash: fc42898a16b9a65428889998eae59239933e9aa2
+      body: |
+        Commit 6afa76b removed this check for the same reason, and
+        c42eda5 added it again. waitForSupervisorStable prevents the
+        restart race that c42eda5 addresses, and does not need this check.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Ryan Cooke <ryan@balena.io>
+        signed-off-by: Ryan Cooke <ryan@balena.io>
+      author: Ryan Cooke
+      nested: []
+  version: 9.3.1
+  title: ""
+  date: 2026-12-03T14:35:30.359Z
+- commits:
     - subject: Update balena-supervisor to v20
       hash: b84d277afe639e36b8e81b6fc315adf55a7caebf
       body: |
