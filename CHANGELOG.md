@@ -1,6 +1,228 @@
 Change log
 -----------
 
+# v9.3.0
+## (2026-12-03)
+
+
+<details>
+<summary> Update balena-supervisor to v20 [balena-renovate[bot]] </summary>
+
+> ## balena-supervisor-20.0.14
+> ### (2026-12-01)
+> 
+> * Fix purge or restart failing when another one pre-empts it [Sam Duffield]
+> 
+> ## balena-supervisor-20.0.13
+> ### (2026-12-01)
+> 
+> * Only report device tags after provisioning [Felipe Lalanne]
+> * Reject POST /v1/update before the device is provisioned [Felipe Lalanne]
+> * Do not stream logs to the API before provisioning [Felipe Lalanne]
+> 
+> ## balena-supervisor-20.0.12
+> ### (Invalid date)
+> 
+> * Do not treat 304 as errors when no cache is available [Felipe Lalanne]
+> 
+> ## balena-supervisor-20.0.11
+> ### (2026-11-25)
+> 
+> * Remove unused target state check when pinning device [Felipe Lalanne]
+> 
+> ## balena-supervisor-20.0.10
+> ### (2026-11-24)
+> 
+> * Remove locks before fully deleting the app [Felipe Lalanne]
+> 
+> ## balena-supervisor-20.0.9
+> ### (2026-11-16)
+> 
+> * Fix force placement in host-config API docs [Christina Ying Wang]
+> 
+> ## balena-supervisor-20.0.8
+> ### (2026-11-11)
+> 
+> * Update helios to v0.29.13 [Felipe Lalanne]
+> 
+> ## balena-supervisor-20.0.7
+> ### (2026-11-09)
+> 
+> * Add IOT-GATE-RPI5 to RPi variants [Alexandru Costache]
+> 
+> ## balena-supervisor-20.0.6
+> ### (2026-11-04)
+> 
+> * firewall: only filter DNATed and direct traffic to the relay port [Felipe Lalanne]
+> 
+> ## balena-supervisor-20.0.5
+> ### (2026-11-04)
+> 
+> * Take the update lock before a hand-over [Niels Vanmassenhove]
+> 
+> ## balena-supervisor-20.0.4
+> ### (2026-11-03)
+> 
+> * Tolerate the same-name rename error instead of inspecting first [Niels Vanmassenhove]
+> * Skip the handover rename when the container already has the old name [Niels Vanmassenhove]
+> 
+> ## balena-supervisor-20.0.3
+> ### (2026-10-23)
+> 
+> * Use custom SSL_CERT_DIR to ensure emudhra patch is used [Felipe Lalanne]
+> 
+> ## balena-supervisor-20.0.2
+> ### (2026-10-22)
+> 
+> * Restore device-mapper in supervisor runtime image [Christina Ying Wang]
+> 
+> ## balena-supervisor-20.0.1
+> ### (2026-10-22)
+> 
+> * Use patched ca-certificates for supervisor base image [Felipe Lalanne]
+> * Update helios to v0.29.5 [Felipe Lalanne]
+> 
+> ## balena-supervisor-20.0.0
+> ### (2026-10-20)
+> 
+> * Use helios to v0.29.1 [Felipe Lalanne]
+> * Restrict system services capabilities [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.3.4
+> ### (2026-10-14)
+> 
+> * Camel case healthcheck keys when processing composition [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.3.3
+> ### (2026-10-13)
+> 
+> * Wait for the handover-complete signal before killing the old service [Niels Vanmassenhove]
+> 
+> ## balena-supervisor-19.3.2
+> ### (2026-10-07)
+> 
+> * Ensure supervisor0 interface is available before starting API [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.3.1
+> ### (Invalid date)
+> 
+> * Don't fail the state transition when a dead container is already gone [Chase Busacker]
+> 
+> ## balena-supervisor-19.3.0
+> ### (2026-09-29)
+> 
+> * Add support for the compose annotations field [Shaun Mulligan]
+> * Add support for the compose runtime field [Shaun Mulligan]
+> 
+> ## balena-supervisor-19.2.1
+> ### (2026-09-22)
+> 
+> * Allow custom configuration for Compulab EdgeAI Orin NX 16GB [Alexandru Costache]
+> 
+> ## balena-supervisor-19.2.0
+> ### (2026-09-17)
+> 
+> * Allow compose bind mounts for host paths under /tmp [Shaun Mulligan]
+> * Centralise the supervisor host /tmp directory [Shaun Mulligan]
+> 
+> ## balena-supervisor-19.1.4
+> ### (2026-09-09)
+> 
+> * Allow custom configuration for Jetson AGX Thor Developer Kit [Alexandru Costache]
+> 
+> ## balena-supervisor-19.1.3
+> ### (2026-08-27)
+> 
+> * Detect stale image entries when a service is rebuilt under the same name [Chase Busacker]
+> * Fix markAsSupervised() upserting a new image row on every rebuild [Chase Busacker]
+> 
+> ## balena-supervisor-19.1.2
+> ### (2026-08-26)
+> 
+> * Migrate Flowzone caller off pull_request_target [Christina Ying Wang]
+> 
+> ## balena-supervisor-19.1.1
+> ### (2026-08-26)
+> 
+> * Make the default network config-only for none networking too [Christina Ying Wang]
+> 
+> ## balena-supervisor-19.1.0
+> ### (2026-08-25)
+> 
+> * Update helios to v0.26.3 [Felipe Lalanne]
+> * Support unix sockets for api endpoint [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.0.11
+> ### (2026-08-24)
+> 
+> * Revert "Migrate Flowzone caller off pull_request_target" [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.0.10
+> ### (2026-08-24)
+> 
+> * Use the 10.114.105.x subnet for supervisor services [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.0.9
+> ### (2026-08-23)
+> 
+> * Migrate Flowzone caller off pull_request_target [Christina Ying Wang]
+> 
+> ## balena-supervisor-19.0.8
+> ### (2026-08-11)
+> 
+> * compose: do not sweep overlay extension volumes [Alex Gonzalez]
+> * compose: only treat appId-prefixed volumes as supervisor-managed [Alex Gonzalez]
+> 
+> ## balena-supervisor-19.0.7
+> ### (2026-08-10)
+> 
+> * fix documentation GET host-config json [Yann CARDAILLAC]
+> 
+> ## balena-supervisor-19.0.6
+> ### (2026-08-10)
+> 
+> * Update debian docker image dependency to stable-slim [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.0.5
+> ### (2026-08-05)
+> 
+> * Update helios to v0.25.28 [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.0.4
+> ### (2026-08-01)
+> 
+> * Add kill step for handover services without target [Felipe Lalanne]
+> * Write regression test for interrupted handover issue [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.0.3
+> ### (Invalid date)
+> 
+> * Use `/tmp` as host runtime dir [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.0.2
+> ### (2026-07-29)
+> 
+> * Set core-next restart policy to always [Felipe Lalanne]
+> * Do not send socat logs to the API [Felipe Lalanne]
+> * Update helios to 0.25.26 [Felipe Lalanne]
+> 
+> ## balena-supervisor-19.0.1
+> ### (2026-07-27)
+> 
+> * Update helios to v0.25.24 [Ken Bannister]
+> 
+> ## balena-supervisor-19.0.0
+> ### (2026-07-20)
+> 
+> * Allow to configure logging per service with `BALENA_LOGS_LEVEL` env var [Felipe Lalanne]
+> * Add `core-next` and `service-relay` services to composition. [Felipe Lalanne]
+> * Remove the uninstall of helios overrides [Felipe Lalanne]
+> 
+
+</details>
+
+* abroot: validate the slot and boot count read from the bootenv [Alex Gonzalez]
+
 # v9.2.0
 ## (2026-11-30)
 

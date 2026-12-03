@@ -1,4 +1,1321 @@
 - commits:
+    - subject: Update balena-supervisor to v20
+      hash: b84d277afe639e36b8e81b6fc315adf55a7caebf
+      body: |
+        Update balena-supervisor from 18.2.2 to 20.0.14
+      footer:
+        Change-type: minor
+        change-type: minor
+      author: balena-renovate[bot]
+      nested:
+        - commits:
+            - subject: Fix purge or restart failing when another one pre-empts it
+              hash: 5f3be69af2d99f87945120f7d9a481e2462e374a
+              body: >
+                A purge or restart that arrived while another was in progress
+                failed
+
+                with "Cannot read properties of null (reading 'local')". doPurge
+                and
+
+                doRestart cleared the shared intermediate target in a `finally`
+                that
+
+                ran after withExclusiveApply had released the exclusive lock, so
+                the
+
+                pre-empted call set it to null while the call that replaced it
+                was
+
+                still using it.
+
+
+                The pre-empted call also carried on with its remaining phases
+                after
+
+                being aborted, because applyTarget returns normally on abort,
+                and
+
+                could report "Purged data" for a purge that never removed
+                volumes.
+
+
+                Clear the intermediate target inside the exclusive callback, and
+                stop
+
+                a pre-empted purge or restart at the next phase boundary with an
+
+                error.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Sam Duffield <sam.duffield@balena.io>
+                signed-off-by: Sam Duffield <sam.duffield@balena.io>
+              author: Sam Duffield
+              nested: []
+          version: balena-supervisor-20.0.14
+          title: ""
+          date: 2026-12-01T22:16:50.791Z
+        - commits:
+            - subject: Only report device tags after provisioning
+              hash: 995c18445153baadef48e6937352062ed5a0c4cc
+              body: >
+                Tags initialization could trigger a report to the API on
+                startup, and
+
+                PATCH /v2/device/tags could trigger one at any time, both before
+                the
+
+                device was provisioned. Tags initialization now only loads the
+                stored
+
+                tags, and reporting starts from the API binder once provisioning
+                has
+
+                completed. Until then, tags set through the device API are only
+                stored.
+
+
+                The configuration used for reporting is now read when reporting
+                starts
+
+                instead of at initialization, so it reflects the provisioned
+                device.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+            - subject: Reject POST /v1/update before the device is provisioned
+              hash: f55845e113ccd7c0ae513b0fe085f99351fbdb90
+              body: >
+                The device API starts before provisioning completes, and an
+                update
+
+                request would fetch the target state from the API using an
+                unregistered
+
+                device key. Return an error (503) until the device is ready for
+                updates.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+            - subject: Do not stream logs to the API before provisioning
+              hash: e864a1d229c7f9e17f9d001372a470cadcffa480
+              body: >
+                The uuid and device API key are generated locally before the
+                device is
+
+                provisioned, so the balena log backend was configured at startup
+                and
+
+                tried to open the log stream with a key unknown to the API. Only
+                pass
+
+                the key to the backend for a provisioned device, so the backend
+                waits
+
+                for the `deviceProvisioned` event before connecting.
+
+
+                Also fall back to the API endpoint in the `deviceProvisioned`
+                handler
+
+                when no logs endpoint is configured, which previously would have
+                kept
+
+                the backend from ever connecting.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.0.13
+          title: ""
+          date: 2026-12-01T13:46:46.364Z
+        - commits:
+            - subject: Do not treat 304 as errors when no cache is available
+              hash: e75e2c512cb76f5a2494f6cf9789c253e73474d6
+              body: >
+                304 status is used as load management from the API for frozen,
+                deleted
+
+                devices. Failing on a 304 puts more load on the backend. Instead
+                of
+
+                that, just skip the emitting of the target state and wait for
+                the next poll
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.0.12
+          title: ""
+          date: 2026-11-30T14:19:27.168Z
+        - commits:
+            - subject: Remove unused target state check when pinning device
+              hash: 182bb3d14537022422e185b1d8c0d357ed056776
+              body: >
+                The target config fetched in pinDevice was never used. The check
+                was
+
+                accidentally duplicated from reportInitialEnv during a rebase in
+
+                d50f7791, and forced an unnecessary target state fetch from the
+                API
+
+                before pinning, failing provisioning if that fetch failed.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.0.11
+          title: ""
+          date: 2026-11-25T21:05:24.941Z
+        - commits:
+            - subject: Remove locks before fully deleting the app
+              hash: 1a207c5470a029b20ea7067332408974b40cc17d
+              body: >
+                The `stepsToRemoveApp` now removes locks before networks. This
+                is safe
+
+                to do since containers have already been removed by this point.
+                Before this change,
+
+                once networks were removed, the `removeLocks` step would never
+                run,
+
+                since from the point of view of the supervisor the app already
+                has been
+
+                uninstalled. These leftover locks could affect an OS update,
+                since the
+
+                OS scans the full locks directory before reboot.
+              footer:
+                See: https://balena.zendesk.com/agent/tickets/6923
+                see: https://balena.zendesk.com/agent/tickets/6923
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.0.10
+          title: ""
+          date: 2026-11-24T21:02:16.176Z
+        - commits:
+            - subject: Fix force placement in host-config API docs
+              hash: a004d949410090a7a4bc35d5c3392aa8953f3af2
+              body: |
+                The force field is read from the top level of the request body,
+                not from under network.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Christina Ying Wang
+              nested: []
+          version: balena-supervisor-20.0.9
+          title: ""
+          date: 2026-11-16T21:39:35.472Z
+        - commits:
+            - subject: Update helios to v0.29.13
+              hash: cb7ef34f61d07560434c247ecf4189a7178703fa
+              body: >
+                The new version fixes an issue with downloads restarting when
+                the poll
+
+                re-sets. This happens because helios provides the target state
+                to the
+
+                supervisor but it always returns a 2xx status, which tells the
+
+                supervisor the target state has changed and aborts any running
+
+                downloads.
+
+
+                The new version of helios provides an ETag header and returns
+
+                304 if the target has not changed since the last request, better
+
+                mirroring the behavior of the API.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Depends-on: balena-io/helios#193
+                depends-on: balena-io/helios#193
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.0.8
+          title: ""
+          date: 2026-11-11T23:03:19.652Z
+        - commits:
+            - subject: Add IOT-GATE-RPI5 to RPi variants
+              hash: 326c692734d45fa2f09566061ac650cafe4f664a
+              body: |
+                So the supervisor can manage config.txt
+                settings on the Compulab IOT-GATE-RPI5.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alexandru Costache <alexandru@balena.io>
+                signed-off-by: Alexandru Costache <alexandru@balena.io>
+              author: Alexandru Costache
+              nested: []
+          version: balena-supervisor-20.0.7
+          title: ""
+          date: 2026-11-09T19:18:12.751Z
+        - commits:
+            - subject: "firewall: only filter DNATed and direct traffic to the relay port"
+              hash: 32b7429fb282e9904a361e1fb7bef36accd1fc7c
+              body: >
+                The DOCKER-USER rules added in v18 rejected any forwarded packet
+                with
+
+                destination port 48484, which blocked containers from connecting
+                to
+
+                port 48484 on external hosts. Match only connections DNATed from
+                the
+
+                published API port, and block direct connections to the
+
+                service-relay network.
+
+
+                Also rename the rule builders after the chain they target.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.0.6
+          title: ""
+          date: 2026-11-04T22:20:07.836Z
+        - commits:
+            - subject: Take the update lock before a hand-over
+              hash: cc2d22e2e2c940e5ebeffdb218de2adb9f320e76
+              body: >
+                The hand-over strategy started the incoming container and then
+                killed
+
+                the outgoing one without taking the update lock. A service
+                holding the
+
+                lock was killed anyway, although the docs state that every
+                update
+
+                strategy honors update locks, and the handover step executor
+                assumes a
+
+                takeLock step precedes it.
+
+
+                Request the lock for the app's services before inferring a
+                handover
+
+                step, as the other strategies do before a kill.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Niels Vanmassenhove
+              nested: []
+          version: balena-supervisor-20.0.5
+          title: ""
+          date: 2026-11-04T19:16:20.593Z
+        - commits:
+            - subject: Tolerate the same-name rename error instead of inspecting first
+              hash: 4037f07ff9a264c3910c45fdd6bb60f0c247f05a
+              body: >
+                Rename unconditionally and ignore the Engine's 400 for a rename
+                to the
+
+                current name, which saves an inspect call on every handover. The
+                tests
+
+                now take the container names from toDockerContainer, so they
+                follow the
+
+                naming scheme.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Niels Vanmassenhove
+              nested: []
+            - subject: Skip the handover rename when the container already has the old name
+              hash: 88cce5e278bab79f27c7ddfb63e5383c8f117f47
+              body: >
+                prepareForHandover renames the running container to
+
+                `old_<service>_<imageId>_<releaseId>_<commit>` before starting
+                the
+
+                target. If anything after the rename fails, the next attempt
+                renames the
+
+                same container again, and the Engine rejects that with a 400
+                ("Renaming
+
+                a container with the same name as its current name"). The
+                handover step
+
+                then fails on every retry and the device never reaches its
+                target
+
+                release.
+
+
+                Inspect the container first and only rename it when its name
+                differs.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Niels Vanmassenhove
+              nested: []
+          version: balena-supervisor-20.0.4
+          title: ""
+          date: 2026-11-03T00:37:29.416Z
+        - commits:
+            - subject: Use custom SSL_CERT_DIR to ensure emudhra patch is used
+              hash: a7b144f93dc4544c5b071a99bbb53155e0425a13
+              body: >
+                balenaOS < 6.12.2 mounts `/etc/ssl/certs` from the host into the
+
+                container, overriding the fixes introduced by the patched
+                certificates.
+
+
+                The supervisor now configures a different path as
+                `SSL_CERT_DIR`. The
+
+                env var can be overriden by the host, as seen on
+                balena-os/meta-balena#3963.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.0.3
+          title: ""
+          date: 2026-10-23T19:52:22.507Z
+        - commits:
+            - subject: Restore device-mapper in supervisor runtime image
+              hash: 498b0836831a7284d3dbc3308920b45ee78672de
+              body: >
+                The eMudhra mitigation commit accidentally replaced the
+                device-mapper
+
+                package instead of appending to the list, dropping dmsetup from
+                the
+
+                image. On devices with encrypted partitions, mount-partitions.sh
+                needs
+
+                dmsetup to resume the dm-crypt devices, so the supervisor failed
+                to
+
+                start on v20.0.1.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Christina Ying Wang
+              nested: []
+          version: balena-supervisor-20.0.2
+          title: ""
+          date: 2026-10-22T23:28:19.153Z
+        - commits:
+            - subject: Use patched ca-certificates for supervisor base image
+              hash: db6949288d76b311c0d0246228879c7623b7f2d4
+              body: >
+                The supervisor's Node.js (Alpine build) uses
+                `NODE_OPENSSL_CERT_STORE`
+
+                which means it uses the certificate bundle provided by the
+                image. This
+
+                pins the `ca-certificates` bundle to the patched package
+                removing the
+
+                eMudhra roots.
+
+
+                The build stage is pinned too, so that fetching dependencies
+                during
+
+                the build uses the same bundle.
+
+
+                Note that this requires balenaOS v6.12.2 or above because
+                previous OS
+
+                versions mounted `/etc/ssl/certs` on the container, meaning
+                trust
+
+                depends on the OS.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+            - subject: Update helios to v0.29.5
+              hash: 2cd81ecaa05c5ea23ea5b6b9218b7082548dcc03
+              body: |
+                The update includes mitigation for the emudhra incident.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.0.1
+          title: ""
+          date: 2026-10-22T08:27:42.984Z
+        - commits:
+            - subject: Use helios to v0.29.1
+              hash: dcc11805a3479582900c19f8ab5a7b562796253e
+              body: >
+                This brings helios support for hostapp-extensions and a new DNS
+                resolver to
+
+                improve service robusness on different network environments.
+              footer:
+                Change-type: major
+                change-type: major
+              author: Felipe Lalanne
+              nested: []
+            - subject: Restrict system services capabilities
+              hash: 98163bcae7789c844d86654e18be5139ab6e587a
+              body: >
+                System services should not write to the container layer or need
+                any
+
+                special capabilities. This adds some extra configurations to
+                limit their
+
+                exposure.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.0.0
+          title: ""
+          date: 2026-10-20T19:13:52.993Z
+        - commits:
+            - subject: Camel case healthcheck keys when processing composition
+              hash: 11b10f889a2aac79cdb92d9ff8ac3f7343df5e3a
+              body: >
+                The camelCase conversion only recurses into networks, however
+                that means
+
+                that `healthcheck.start_period` goes ignored. We now recurse
+                into
+
+                healtcheck keys. This also adds some more coverage tests to the
+
+                conversion function.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.3.4
+          title: ""
+          date: 2026-10-14T06:36:40.989Z
+        - commits:
+            - subject: Wait for the handover-complete signal before killing the old service
+              hash: 7a3c7f7cb265fdf7f1a4c0035d2298c8ec95931f
+              body: >
+                Since the conversion from Bluebird to native promises, each
+                check in
+
+                waitToKill caught its own error, so a missing handover-complete
+                file
+
+                counted as a fulfilled promise. Promise.any then resolved on the
+                first
+
+                pass and the old container was killed right after the new one
+                started,
+
+                ignoring both the signal and io.balena.update.handover-timeout.
+
+
+                A missing file rejects again, so the supervisor polls until one
+                of the
+
+                paths appears or the timeout passes, as it did before.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Niels Vanmassenhove
+              nested: []
+          version: balena-supervisor-19.3.3
+          title: ""
+          date: 2026-10-13T19:30:08.267Z
+        - commits:
+            - subject: Ensure supervisor0 interface is available before starting API
+              hash: 3aa0dc9b26a0b8e27834d5cb9a724e73692e000c
+              body: >
+                In override mode, the supervisor API listens on
+                10.114.104.1:48480,
+
+                which requires the supervisor0 network to be available. If
+                that's not
+
+                the case, the API will fail to start with `EADDRNOTAVAIL`.
+
+
+                This ensures the interface exists before starting the API
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.3.2
+          title: ""
+          date: 2026-10-07T20:15:44.904Z
+        - commits:
+            - subject: Don't fail the state transition when a dead container is already gone
+              hash: 035673bdb63b81fff4502fb64329927d79b27145
+              body: >
+                The remove step for a dead container re-resolved it with get(),
+                which
+
+                matches on configuration, and let the resulting 404 escape. Both
+                ways of
+
+                missing were reachable: a container part way through removal has
+                had its
+
+                network endpoints detached, so it stops matching the definition
+                it was
+
+                read from, and one the Engine has finished removing is not there
+                at all.
+
+                Steps are generated from a snapshot taken at the top of the
+                apply loop
+
+                while kill steps remove containers in the background, so either
+                can
+
+                happen between generating the step and running it.
+
+
+                The throw aborts the whole transition. For an intermediate apply
+                that is
+
+                fatal rather than retried, so a restart request fails with
+
+                  503 Failed to apply state transition steps. Could not find a container
+                  matching this service definition Steps:["remove","noop",...,"kill",...]
+
+                leaving the app half torn down until the next apply picks it up.
+                Every
+
+                other teardown path treats a missing container as the outcome it
+                wanted;
+
+                killContainer says so where it handles 404.
+
+
+                Remove by the containerId the step already carries instead,
+                which is the
+
+                dead container and nothing else, and treat 404 from the removal
+                as
+
+                success. Force it, since a dead container is by definition one
+                the Engine
+
+                already failed to remove once, and while it exists it holds the
+                container
+
+                name the service would be recreated under.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Chase Busacker
+              nested: []
+          version: balena-supervisor-19.3.1
+          title: ""
+          date: 2026-09-30T18:49:30.267Z
+        - commits:
+            - subject: Add support for the compose annotations field
+              hash: a185f052d1aa81ca2f82bf7b89377227b44206cf
+              body: >
+                Services can now pass OCI annotations to the container runtime
+                with the
+
+                compose annotations field, mapped to HostConfig.Annotations.
+                Values are
+
+                sent as strings.
+
+
+                HostConfig.Annotations requires Engine API v1.43+ (balenaEngine
+                v25).
+
+                Older engines silently drop the field, which makes the
+                supervisor
+
+                recreate a service that sets it on every state apply. On
+                balenaEngine
+
+                v20.10 (API 1.41) this was observed as a kill/install cycle
+                roughly every
+
+                6 seconds with no backoff.
+              footer:
+                Change-type: minor
+                change-type: minor
+                Signed-off-by: Shaun Mulligan <switchflip.shaun@gmail.com>
+                signed-off-by: Shaun Mulligan <switchflip.shaun@gmail.com>
+              author: Shaun Mulligan
+              nested: []
+            - subject: Add support for the compose runtime field
+              hash: 9e9e701aa9c5009b03de3fb534ebb6349c7672f0
+              body: >
+                Services can now select an alternate OCI runtime (e.g. nvidia)
+                with the
+
+                compose runtime field, mapped to HostConfig.Runtime. When unset,
+                no
+
+                runtime is passed and the engine applies its default.
+
+
+                The engine writes its default runtime name into containers
+                created
+
+                without one. The supervisor reads that name once from the engine
+                and
+
+                treats it as unset on both the target and the current state, so
+                a
+
+                service without a runtime, or with the default runtime, is not
+                recreated
+
+                on every apply.
+              footer:
+                Change-type: minor
+                change-type: minor
+                Signed-off-by: Shaun Mulligan <switchflip.shaun@gmail.com>
+                signed-off-by: Shaun Mulligan <switchflip.shaun@gmail.com>
+              author: Shaun Mulligan
+              nested: []
+          version: balena-supervisor-19.3.0
+          title: ""
+          date: 2026-09-29T09:21:29.888Z
+        - commits:
+            - subject: Allow custom configuration for Compulab EdgeAI Orin NX 16GB
+              hash: 9ae436de4f67cf5597e19819a5a7c47e8b7715ca
+              body: ""
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alexandru Costache <alexandru@balena.io>
+                signed-off-by: Alexandru Costache <alexandru@balena.io>
+              author: Alexandru Costache
+              nested: []
+          version: balena-supervisor-19.2.1
+          title: ""
+          date: 2026-09-22T18:38:09.065Z
+        - commits:
+            - subject: Allow compose bind mounts for host paths under /tmp
+              hash: 06ffa7bad3e31e9419ec54db195db5089abd19f9
+              body: >
+                Compose volumes that bind mount a host path are no longer
+                dropped when the
+
+                source is strictly under host /tmp. Both short
+                (source:target[:ro|rw]) and
+
+                long (type: bind) syntax are accepted. Relative targets and
+                mount propagation options are rejected, and rejected binds log
+
+                a warning that states the rule.
+
+
+                This lets containers reach host sockets such as
+                /tmp/argus_socket created
+
+                by the NVIDIA runtime hostapp extension.
+              footer:
+                Change-type: minor
+                change-type: minor
+                Signed-off-by: Shaun Mulligan <switchflip.shaun@gmail.com>
+                signed-off-by: Shaun Mulligan <switchflip.shaun@gmail.com>
+              author: Shaun Mulligan
+              nested: []
+            - subject: Centralise the supervisor host /tmp directory
+              hash: 4febcb7302ca4495fbdad7f8900ce79a2b868ebf
+              body: >
+                Replace the four copies of the '/tmp/balena-supervisor' literal
+                with
+
+                constants.supervisorTmpDir and a pathInSupervisorTmp helper.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Shaun Mulligan <switchflip.shaun@gmail.com>
+                signed-off-by: Shaun Mulligan <switchflip.shaun@gmail.com>
+              author: Shaun Mulligan
+              nested: []
+          version: balena-supervisor-19.2.0
+          title: ""
+          date: 2026-09-17T14:58:23.073Z
+        - commits:
+            - subject: Allow custom configuration for Jetson AGX Thor Developer Kit
+              hash: bab38fcaa4944e49dd9f491278464f590eabd71e
+              body: ""
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alexandru Costache <alexandru@balena.io>
+                signed-off-by: Alexandru Costache <alexandru@balena.io>
+              author: Alexandru Costache
+              nested: []
+          version: balena-supervisor-19.1.4
+          title: ""
+          date: 2026-09-09T20:22:06.962Z
+        - commits:
+            - subject: Detect stale image entries when a service is rebuilt under the same
+                name
+              hash: d548e807d7ebc07d903295edb7494b2401408dc4
+              body: >
+                A service rebuilt under the same image name left its database
+                entry
+
+                pointing at the superseded image: the metadata is unchanged, so
+                nothing
+
+                in imagesToSave triggered a saveImage step. That stale
+                dockerImageId was
+
+                then used to recreate the container, most visibly after a
+                reboot.
+
+
+                saveAndRemoveImages() now compares the dockerImageId stored
+                against an
+
+                image name with the id that name currently resolves to on the
+                engine,
+
+                and emits a saveImage step when they diverge. Rows are matched
+                on
+
+                name/appUuid/serviceName/commit - the same key
+                markAsSupervised() upserts
+
+                against - so any row flagged as stale is exactly the row the
+                resulting
+
+                save rewrites, and the condition clears after one step instead
+                of
+
+                re-emitting on every pass.
+
+
+                Fixes #2538
+              footer:
+                Change-type: patch
+                change-type: patch
+                Co-authored-by: Christina Wang <christina@balena.io>
+                co-authored-by: Christina Wang <christina@balena.io>
+              author: Chase Busacker
+              nested: []
+            - subject: Fix markAsSupervised() upserting a new image row on every rebuild
+              hash: 1ac6ee24f4494cae72060bb17d6623023e08675c
+              body: >
+                markAsSupervised() matched an existing `image` row using the
+                entire new
+
+                row, dockerImageId included. Once a rebuild changed the built
+                content
+
+                (same name/appUuid/serviceName/commit, new dockerImageId), the
+                match
+
+                could never succeed, so every rebuild inserted a new row instead
+                of
+
+                updating the old one. This is most visible with local-mode
+                `balena push`,
+
+                which reuses identical name/appId/serviceName/commit metadata on
+                every
+
+                push - the only thing that legitimately changes is
+                dockerImageId.
+
+
+                The same match failed from another direction: the CLI derives
+
+                serviceId/imageId from each service's position in the
+                composition, so
+
+                adding or removing a service shifts those ids for every service
+                after
+
+                it, which also defeated a full-row match.
+
+
+                Left unbounded, stale rows accumulate indefinitely, and
+                inspectByDigest()
+
+                resolves an image name back to a dockerImageId by taking
+                whichever row an
+
+                unordered query happens to return first - which can be a stale
+                one,
+
+                causing the supervisor to (re)create a container against an old
+                image.
+
+
+                - markAsSupervised() now matches on
+                name/appUuid/serviceName/commit
+                  instead of the full row, so a rebuild updates in place.
+                - inspectByDigest() orders by id desc as a defensive fallback
+                for any
+                  duplicates already on disk before this fix.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Chase Busacker
+              nested: []
+          version: balena-supervisor-19.1.3
+          title: ""
+          date: 2026-08-27T19:06:08.717Z
+        - commits:
+            - subject: Migrate Flowzone caller off pull_request_target
+              hash: 9a55a6cffe65dabeb10dde7dd47fa21e5a9db86a
+              body: >
+                Reapplies 7f92059c, reverted in 96a908df. The duplicate release
+                issue
+
+                is fixed in flowzone 23.1.6.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Christina Ying Wang
+              nested: []
+          version: balena-supervisor-19.1.2
+          title: ""
+          date: 2026-08-26T21:55:14.868Z
+        - commits:
+            - subject: Make the default network config-only for none networking too
+              hash: a5e26a3fe7f7bc5b6802e72e49ddb6679a433750
+              body: >
+                The default network was only created as config-only when every
+                service
+
+                used host networking, so a service with network_mode: none still
+                got a
+
+                real bridge with an auto-assigned subnet that can clash with the
+
+                device's LAN.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Christina Ying Wang <christina@balena.io>
+                signed-off-by: Christina Ying Wang <christina@balena.io>
+              author: Christina Ying Wang
+              nested: []
+          version: balena-supervisor-19.1.1
+          title: ""
+          date: 2026-08-26T20:02:46.684Z
+        - commits:
+            - subject: Update helios to v0.26.3
+              hash: 4cad3ee000aed4062e13dae06c560f399ca176f5
+              body: >
+                This version of helios now configures the supervisor to read
+                directly
+
+                from the socket via the `helios-legacy-takeover` call.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+            - subject: Support unix sockets for api endpoint
+              hash: 2c92fcda42c0f0543dbba73c3f61b8855f9e5280
+              body: >
+                For the API poll/report, the code now checks if the given
+                endpoint
+
+                points to a file and if so it configures the underlying request
+                library
+
+                to communicate directly to the socket as if it was the API.
+
+
+                When used in a supervisor running alongside helios, this allows
+                the
+
+                supervisor to communicate to the helios API directly via the
+                socket,
+
+                rather than going through a relay service.
+              footer:
+                Change-type: minor
+                change-type: minor
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.1.0
+          title: ""
+          date: 2026-08-25T01:59:14.212Z
+        - commits:
+            - subject: Revert "Migrate Flowzone caller off pull_request_target"
+              hash: 96a908dff3742b257e756ec24db5bfd5116726d5
+              body: >
+                This reverts commit 7f92059c72ab48fba547c718241b0a9a613a13ca.
+                Some
+
+                additional configuration is needed, this change seems to be
+                building
+
+                multiple balena releases for the supervisor on balenaCloud.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.0.11
+          title: ""
+          date: 2026-08-24T22:28:15.560Z
+        - commits:
+            - subject: Use the 10.114.105.x subnet for supervisor services
+              hash: bb91c0b84aa40f20c286d690cceca0de81138bfd
+              body: >
+                Supervisor services were using the docker default 172.17.x range
+                for
+
+                their network configuration. This could cause an issue if that
+                range is
+
+                used for other devices on the same network. This moves to the
+                `10.114.x`
+
+                subnet, mirroring what we do for the `supervisor0` network,
+                which should
+
+                reduce the probability of clashing.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.0.10
+          title: ""
+          date: 2026-08-24T20:20:57.795Z
+        - commits:
+            - subject: Migrate Flowzone caller off pull_request_target
+              hash: 7f92059c72ab48fba547c718241b0a9a613a13ca
+              body: ""
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Christina Ying Wang
+              nested: []
+          version: balena-supervisor-19.0.9
+          title: ""
+          date: 2026-08-23T17:17:12.212Z
+        - commits:
+            - subject: "compose: do not sweep overlay extension volumes"
+              hash: 7bd5dd8c23656d0b7fb91c2fa07df96ce30329e4
+              body: >
+                When a user calls /v2/cleanup-volumes it may cleanup extension
+
+                volumes that are used for kernel overrides and may be needed
+
+                for rollbacks. It does not respect update locks either.
+
+
+                Overlay extension volumes are owned by the OS and are
+                deliberately left
+
+                container-less between an overlay being superseded and the OS
+                reaping them at the HUP commit
+
+                boundary, because that is the state a rollback needs to find
+                them in.
+
+
+                This commit skips volumes labelled
+                io.balena.image.class=overlay,
+
+                matching the ownership check the OS sweep already applies.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+            - subject: "compose: only treat appId-prefixed volumes as supervisor-managed"
+              hash: 1cafb942a4f7793d4ab18565144d568753fd9a7b
+              body: >
+                The supervisor infers volume ownership solely from the docker
+                name, so that
+
+                check must be exact. Right now extension managed volumes are
+                incorrectly
+
+                identified as supervisor managed.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Alex Gonzalez <alexg@balena.io>
+                signed-off-by: Alex Gonzalez <alexg@balena.io>
+              author: Alex Gonzalez
+              nested: []
+          version: balena-supervisor-19.0.8
+          title: ""
+          date: 2026-08-11T14:25:01.721Z
+        - commits:
+            - subject: fix documentation GET host-config json
+              hash: 688a3661dd2eedecc338cd064ee7fac59cccd55b
+              body: ""
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+                signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+              author: Yann CARDAILLAC
+              nested: []
+          version: balena-supervisor-19.0.7
+          title: ""
+          date: 2026-08-10T21:55:13.231Z
+        - commits:
+            - subject: Update debian docker image dependency to stable-slim
+              hash: 3bfa5479a14bd9060833b7603de48b61e4bd60ce
+              body: >
+                For some reason `bookwork-slim` is no longer generating
+                linux/arm/v5
+
+                images which is causing supervisor releases to fail to build
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.0.6
+          title: ""
+          date: 2026-08-10T21:04:24.053Z
+        - commits:
+            - subject: Update helios to v0.25.28
+              hash: dd1dd9434064f225b652c67d4316b0db0c3a7411
+              body: >
+                The changes in balena-io/helios#149 cleanup the takeover
+                breadcrumb in
+
+                case of a failed takeover check to avoid unnecessary restarts.
+              footer:
+                Change-type: patch
+                change-type: patch
+                Relates-to: balena-io/helios#149
+                relates-to: balena-io/helios#149
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.0.5
+          title: ""
+          date: 2026-08-05T00:52:07.704Z
+        - commits:
+            - subject: Add kill step for handover services without target
+              hash: c4309a06144c49592447d538081bec502610d6b3
+              body: >
+                This makes sure a leftover container from a handover gets
+                removed
+
+                instead of causing the supervisor to get stuck in a `noop` loop
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+            - subject: Write regression test for interrupted handover issue
+              hash: 47efdbd5dfae0163ece6e804d962916d1abe090e
+              body: >
+                A handover interrupted by a supervisor restart results in the
+                supervisor
+
+                getting stuck in a `noop` loop after the restart. This is due to
+                the
+
+                supervisor seeing both the old and new handover containers as
+                part of
+
+                the current state and not being able to tell which one to kill
+
+
+                This commit adds a test for this bug
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.0.4
+          title: ""
+          date: 2026-07-31T22:59:58.550Z
+        - commits:
+            - subject: Use `/tmp` as host runtime dir
+              hash: 58f6b5ec826ec26a18185e938ee0aa6368828b6b
+              body: >
+                The path used as the directory for the `local` volume driver
+                needs to
+
+                exist before creating the container. On reboot, if helios starts
+                before
+
+                the supervisor, the `/tmp/balena-supervisor` path won't exist
+                resulting
+
+                in the container failing to start before setting the restart
+                policy and
+
+                will never be started again.
+
+
+                This makes `/tmp` the host runtime directory, preventing the
+                issue. Note
+
+                that this also means that some paths that lived under
+
+                `/tmp/balena-supervisor` now will be created under `/tmp`, e.g.
+
+                `/tmp/helios.sock`, `/tmp/balenahup`
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.0.3
+          title: ""
+          date: 2026-07-30T22:41:29.376Z
+        - commits:
+            - subject: Set core-next restart policy to always
+              hash: 57aeafd14a02fb9d3db7c0fc6cd9119bf54145a6
+              body: >
+                Without the service the supervisor is rendered useless so it
+                should
+
+                always restart.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+            - subject: Do not send socat logs to the API
+              hash: 59f9470b2c64734a1f9e60eef6220bc8896a09ff
+              body: >
+                They are not really useful. If helios crashes the core-next
+                error
+
+                logs should tell us why
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+            - subject: Update helios to 0.25.26
+              hash: 5f2f9290b1c85daa8235545e0e432bfa6cb6ef61
+              body: >
+                This brings several takeover process improvements from
+                balena-io/helios#144
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.0.2
+          title: ""
+          date: 2026-07-29T20:52:43.923Z
+        - commits:
+            - subject: Update helios to v0.25.24
+              hash: 512b2f439613f4ac3ba0a71aca6b626cb2f8842b
+              body: |
+                Includes:
+                * Improve storage of published ports
+                * Support for additional compose properties
+                * Reduce log level for local API 5xx responses
+              footer:
+                Change-type: patch
+                change-type: patch
+                Signed-off-by: Ken Bannister <kb2ma@runbox.com>
+                signed-off-by: Ken Bannister <kb2ma@runbox.com>
+              author: Ken Bannister
+              nested: []
+          version: balena-supervisor-19.0.1
+          title: ""
+          date: 2026-07-27T21:22:03.354Z
+        - commits:
+            - subject: Allow to configure logging per service with `BALENA_LOGS_LEVEL` env var
+              hash: ea87039b9c4b16e87c76e8a49632755dec9f71ea
+              body: >
+                Services `core-next` and `service-relay` are configured by
+                default
+
+                with `BALENA_LOGS_LEVEL: error`.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+            - subject: Add `core-next` and `service-relay` services to composition.
+              hash: cedf0c6dc29938ba8fa4c9749ae835ab1ea2560d
+              body: >
+                These services enable async host OS updates. When the release is
+
+                installed, the `core-next` takes over the running supervisor and
+
+                intercepts all communications between the supervisor and the API
+                and
+
+                other services, allowing the progressive take over of new
+                supervisor
+
+                features.
+              footer:
+                Change-type: major
+                change-type: major
+              author: Felipe Lalanne
+              nested: []
+            - subject: Remove the uninstall of helios overrides
+              hash: a7ed71f58d69c14f455c5f320dd7e28c85e6485d
+              body: |
+                This reverts commit e5c66d90586f127fee9713445dcc9aa868131c57.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-19.0.0
+          title: ""
+          date: 2026-07-20T14:22:35.878Z
+    - subject: "abroot: validate the slot and boot count read from the bootenv"
+      hash: 80000716ba773f03dc280f385c2ce59df2d59118
+      body: |
+        Restrict resin_root_part to A or B to prevent shell expansions being
+        appended to the kernel command line.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alex Gonzalez <alexg@balena.io>
+        signed-off-by: Alex Gonzalez <alexg@balena.io>
+      author: Alex Gonzalez
+      nested: []
+  version: 9.3.0
+  title: ""
+  date: 2026-12-03T01:29:11.564Z
+- commits:
     - subject: use CONFIG_TEST_FIRMWARE to test extra firmware feature
       hash: 9b30d967fc6a3e0bac61e9eb4dde6fa56b3fe2c9
       body: |
