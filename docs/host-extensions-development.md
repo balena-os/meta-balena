@@ -9,7 +9,7 @@ It assumes the runtime contract described in [Hostapp extensions support](host-e
 Two kinds of extension have examples in-tree:
 
 * A userspace extension, which adds files to the root filesystem: `balena-tracing-extension`.
-* A kernel override extension, which additionally replaces the running kernel: `balena-ebpf-extension`.
+* A kernel override extension, which additionally replaces the running kernel: `balena-ebpf-extension` and `balena-rt-extension`.
 
 Extensions built outside a balenaOS release are plain container images and need none of this. They only have to carry the labels described in the runtime document.
 
@@ -24,6 +24,7 @@ Extensions that ship with balenaOS are Yocto image recipes. The build infrastruc
 | `kernel-extension` | kernel recipe | Brands a kernel recipe as the extension kernel (`virtual/kernel-extension-<name>`) |
 | `kernel-balena-override` | kernel recipe | Late kernel config fragment merge, with verification |
 | `kernel-ebpf` | kernel recipe | BTF, BPF LSM and the tracing surface |
+| `kernel-rt` | kernel recipe | Sets the PREEMPT_RT preemption model |
 | `balena-tracing` | image recipe | The userspace tracing payload |
 
 All of them live in `meta-balena-common/classes/`. Capability classes carry the "why" of an extension and nothing else, so the same payload can be attached to more than one device type or recipe without duplication.
