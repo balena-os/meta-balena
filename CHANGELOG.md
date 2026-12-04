@@ -1,6 +1,15 @@
 Change log
 -----------
 
+# v9.3.2
+## (2026-12-04)
+
+* classes/resin-u-boot: Fix the crc32 command for Yocto 5.1 and U-Boot [guille-vega]
+* classes/image_types_balena: Define a conversion command for sig [guille-vega]
+* initramfs-framework, resin-init-flasher: Depend on libdevmapper [guille-vega]
+* os-helpers-fs: Accept version 3 of the device-mapper udev rules [guille-vega]
+* initramfs-framework: Keep the /run mounted by init in prepare [guille-vega]
+
 # v9.3.1
 ## (2026-12-03)
 

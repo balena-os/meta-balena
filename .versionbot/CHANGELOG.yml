@@ -1,4 +1,83 @@
 - commits:
+    - subject: "classes/resin-u-boot: Fix the crc32 command for Yocto 5.1 and U-Boot"
+      hash: 4ee37fb9779b85cd06b75294b26edf4e42cc2a42
+      body: |
+        Copy balena_check_crc32.c from UNPACKDIR, where sources are unpacked
+        since Yocto 5.1, into the U-Boot tree and edit the copy, so the task can
+        run again. For U-Boot versions without include/common.h, drop the
+        common.h and config.h includes and add string.h.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: guille-vega <guillermo.vega@balena.io>
+        signed-off-by: guille-vega <guillermo.vega@balena.io>
+      author: guille-vega
+      nested: []
+    - subject: "classes/image_types_balena: Define a conversion command for sig"
+      hash: 818e7abbc2d14df69632f15722d03f1d7b042757
+      body: |
+        Since Yocto 6.0 (oe-core 76316c765d) parsing fails unless every suffix
+        of an IMAGE_FSTYPES entry has a CONVERSION_CMD, which breaks
+        balenaos-img.sig. sig is not a conversion type, so the command never
+        runs.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: guille-vega <guillermo.vega@balena.io>
+        signed-off-by: guille-vega <guillermo.vega@balena.io>
+      author: guille-vega
+      nested: []
+    - subject: "initramfs-framework, resin-init-flasher: Depend on libdevmapper"
+      hash: 68d8e8746a8292cb28af5287d2ad88acd12fa577
+      body: |
+        In wrynose the cryptsetup module and the flasher depend on all of lvm2,
+        as meta-openembedded no longer packages lvm2-udevrules. They only use
+        dmsetup and the device-mapper udev rules from libdevmapper, and the LVM
+        tools add about 4 MiB to the initramfs. Package 11-dm.rules with
+        libdevmapper as well.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: guille-vega <guillermo.vega@balena.io>
+        signed-off-by: guille-vega <guillermo.vega@balena.io>
+      author: guille-vega
+      nested: []
+    - subject: "os-helpers-fs: Accept version 3 of the device-mapper udev rules"
+      hash: 81e18d9530eff0246ffd5b7545c34513d28e8046
+      body: |
+        wait4udev waits for DM_UDEV_RULES_VSN=2, but the lvm2 2.03.39 rules in
+        Yocto 6.0 set it to 3, so unlocking the encrypted partitions times out
+        and the initramfs panics. Wait for the variable with any value.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: guille-vega <guillermo.vega@balena.io>
+        signed-off-by: guille-vega <guillermo.vega@balena.io>
+      author: guille-vega
+      nested: []
+    - subject: "initramfs-framework: Keep the /run mounted by init in prepare"
+      hash: 43faca9c0a3520bf87f10d1230dbc70bff60c4e3
+      body: |
+        Since Yocto 5.3 (oe-core 3a4bd7ddef) the initramfs init mounts /run
+        before udev starts. Mounting another tmpfs over it in prepare hides the
+        udev runtime directory, and the udev database entries of the partitions
+        unlocked by cryptsetup are lost before switching to the root filesystem.
+        systemd then never considers those devices ready, rollback-health cannot
+        mount the inactive root, and secure boot devices do not roll back.
+
+        When /run is already mounted, remount it with the options prepare used
+        and set its mode, as finish moves it to the root filesystem.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: guille-vega <guillermo.vega@balena.io>
+        signed-off-by: guille-vega <guillermo.vega@balena.io>
+      author: guille-vega
+      nested: []
+  version: 9.3.2
+  title: ""
+  date: 2026-12-04T13:05:46.961Z
+- commits:
     - subject: "tests: cloud: remove wait for supervisor to be healthy again"
       hash: fc42898a16b9a65428889998eae59239933e9aa2
       body: |
