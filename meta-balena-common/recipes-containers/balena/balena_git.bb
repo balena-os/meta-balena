@@ -16,7 +16,7 @@ inherit pkgconfig
 inherit useradd
 
 BALENA_VERSION = "v25.0.14"
-BALENA_BRANCH = "release/v25.0"
+BALENA_BRANCH = "enable-x25519mlkem768"
 
 SRCREV = "338143c6a6ec84d7b6e6382a0beb6ce444f0ce0b"
 # NOTE: update patches when bumping major versions
