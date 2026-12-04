@@ -90,6 +90,10 @@ Two variables connect the recipes:
 
 BitBake skips a recipe whose `KERNEL_EXTENSION_NAME` is not in `KERNEL_EXTENSION_NAMES`. The skip message names the cause.
 
+Each extension kernel must report the same `kernel.release` (`uname -r`) as the base kernel. mobynit identifies a kernel block by its ABI. A block with the base release claims the running kernel. mobynit drops that block when its kernel did not boot. A block with a different release makes no claim, so mobynit mounts it. Its `/boot` kernel image then shadows the running kernel.
+
+`kernel-extension-image.bbclass` compares the two releases and stops the build when they differ. A different `CONFIG_LOCALVERSION`, `LOCALVERSION` or `localversion*` file in one kernel causes this failure.
+
 ## Automatic kernel-override detection
 
 Nothing in a recipe declares "this is a kernel override". The class decides from the assembled rootfs, which must contain both:
@@ -145,6 +149,7 @@ Things to know:
 * `FILESPATH` follows the new `PN`. Add `FILESEXTRAPATHS:prepend := "${THISDIR}/linux-<bsp>:${THISDIR}/${MACHINE}:"` to recover the base recipe's patch and machine directories.
 * `PREFERRED_VERSION_linux-<bsp>` does not match the new `PN`. Add `PREFERRED_VERSION_linux-<bsp>-extension` to `conf/layer.conf`. Add one line for each extension kernel recipe.
 * Set `KERNEL_EXTENSION_NAME` in each extension kernel recipe and in its image recipe. Add the name to `KERNEL_EXTENSION_NAMES` in `conf/layer.conf`. See [extension kernel names](#extension-kernel-names).
+* Give every kernel of the device type the same `kernel.release`. Do not set a `CONFIG_LOCALVERSION` or a `LOCALVERSION` in one kernel only.
 * Shared configuration belongs in `SRC_URI` fragments or `BALENA_CONFIGS`, never in `KERNEL_BALENA_OVERRIDE_FRAGMENTS`. That merge runs after `BALENA_CONFIGS` and only on the extension, so the two kernels would resolve a conflict differently.
 
 When comparing the base and extension kernels, only the symbols the extension asks for should differ.

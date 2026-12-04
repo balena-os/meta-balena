@@ -35,6 +35,7 @@ DEPENDS += "${@bb.utils.contains('BALENA_DISABLE_KERNEL_HEADERS', '1', '', 'kern
 
 do_image[depends] += " \
     kmod-native:do_populate_sysroot \
+    virtual/kernel:do_packagedata \
     virtual/${KERNEL_EXTENSION_PN}:do_deploy \
     virtual/${KERNEL_EXTENSION_PN}:do_packagedata \
 "
@@ -48,6 +49,10 @@ finish_kernel_extension_modules() {
     ABIFILE="${KERNEL_EXTENSION_DEPMOD_DIR}/${KERNEL_EXTENSION_PN}-abiversion"
     [ -r "${ABIFILE}" ] || bbfatal "extension kernel release not found at ${ABIFILE}"
     KVER=$(cat "${ABIFILE}")
+    BASE_ABIFILE="${PKGDATA_DIR}/kernel-depmod/kernel-abiversion"
+    [ -r "${BASE_ABIFILE}" ] || bbfatal "base kernel release not found at ${BASE_ABIFILE}"
+    BASE_KVER=$(cat "${BASE_ABIFILE}")
+    [ "${KVER}" = "${BASE_KVER}" ] || bbfatal "extension kernel release ${KVER} differs from base kernel release ${BASE_KVER}. mobynit would mount this block on a kernel it does not carry."
     SYSMAP="${KERNEL_EXTENSION_DEPMOD_DIR}/System.map-${KVER}"
     [ -r "${SYSMAP}" ] || bbfatal "extension kernel System.map not found at ${SYSMAP}"
     KVER_DIR="${IMAGE_ROOTFS}${nonarch_base_libdir}/modules/${KVER}"
