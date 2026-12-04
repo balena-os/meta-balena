@@ -106,17 +106,17 @@ do_inject_check_crc32_cmd() {
     if ${@bb.utils.contains('OS_OVERLAP_CHECK_ENABLED', '1', 'true', 'false', d)}; then
 	# upstream commit 09140113108 removes the cmd_tbl_t typedef
         if ! grep -q -r "cmd_tbl_t" ${S}/cmd/ ; then
-            sed -i 's/cmd_tbl_t/struct cmd_tbl/g' ${WORKDIR}/balena_check_crc32.c
+            sed -i 's/cmd_tbl_t/struct cmd_tbl/g' ${UNPACKDIR}/balena_check_crc32.c
         fi
         # Older u-boot versions do not have env.h
         if [ ! -f ${S}/include/env.h ]; then
-            sed -i 's/env.h/common.h/g' ${WORKDIR}/balena_check_crc32.c
+            sed -i 's/env.h/common.h/g' ${UNPACKDIR}/balena_check_crc32.c
             if ! grep -q env_get "${S}/include/common.h"; then
-                sed -i 's/env_get/getenv/g' "${WORKDIR}/balena_check_crc32.c"
-                sed -i 's/env_set/setenv/g' "${WORKDIR}/balena_check_crc32.c"
+                sed -i 's/env_get/getenv/g' "${UNPACKDIR}/balena_check_crc32.c"
+                sed -i 's/env_set/setenv/g' "${UNPACKDIR}/balena_check_crc32.c"
             fi
         fi
-        cp ${WORKDIR}/balena_check_crc32.c ${S}/cmd/
+        cp ${UNPACKDIR}/balena_check_crc32.c ${S}/cmd/
         if ! grep -q "balena_check_crc32" ${S}/cmd/Makefile ; then
             cat >> ${S}/cmd/Makefile << EOF
 ifndef CONFIG_SPL_BUILD
