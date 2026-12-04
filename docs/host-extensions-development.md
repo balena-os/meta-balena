@@ -21,7 +21,7 @@ Extensions that ship with balenaOS are Yocto image recipes. The build infrastruc
 | --- | --- | --- |
 | `balena-hostapp-extension` | image recipe | Turns an image into an extension: rootfs tarball, labels, OCI import |
 | `kernel-extension-image` | image recipe | The above plus the extension kernel, its modules, device trees and initramfs |
-| `kernel-extension` | kernel recipe | Brands a kernel recipe as the extension kernel (`virtual/kernel-extension`) |
+| `kernel-extension` | kernel recipe | Brands a kernel recipe as the extension kernel (`virtual/kernel-extension-<name>`) |
 | `kernel-balena-override` | kernel recipe | Late kernel config fragment merge, with verification |
 | `kernel-ebpf` | kernel recipe | BTF, BPF LSM and the tracing surface |
 | `balena-tracing` | image recipe | The userspace tracing payload |
@@ -60,7 +60,7 @@ An override extension must not ship `/usr/libexec/os-helpers-*`. Shadowing them 
 
 A kernel override extension needs a second kernel: same device, different configuration, delivered as an overlay rather than in the rootfs. Three classes cover it.
 
-`kernel-extension.bbclass` is inherited by the kernel recipe and brands it as that second kernel. It renames the kernel package, provides `virtual/kernel-extension` instead of `virtual/kernel`, and bundles the initramfs in a single compile pass rather than building the whole kernel twice as the stock `do_bundle_initramfs` does.
+The kernel recipe inherits `kernel-extension.bbclass`, which brands the recipe as that second kernel. The class renames the kernel package to `kernel-extension-<name>`. It provides `virtual/kernel-extension-<name>` instead of `virtual/kernel`. It also bundles the initramfs in a single compile pass. The stock `do_bundle_initramfs` builds the whole kernel twice.
 
 Inherit it below the device recipe's `require` chain. `kernel.bbclass` adds `virtual/kernel` to `PROVIDES` unconditionally, so only a plain assignment evaluated afterwards drops it.
 
@@ -71,6 +71,24 @@ Contribute fragments with `:append`. A plain assignment silently drops another c
 `kernel-extension-image.bbclass` is the image side. It inherits `balena-hostapp-extension`, installs the extension kernel's modules, its initramfs-bundled image and any device trees, sets the override priority to 100, and removes the `/bin` and `/sbin` symlinks that would otherwise shadow the hostapp's. It sets `USE_DEPMOD = "0"` and runs depmod itself in `do_image`, against the extension kernel's own `System.map`. `kernel-extension.bbclass` empties the stock `-base` postinst, because that postinst calls `depmodwrapper`, which always reads the base kernel's `System.map`.
 
 `kernel-extension-image.bbclass` also builds the extension kernel headers into `${KERNEL_EXTENSION_DEPLOY_DIR}/kernel_modules_headers.tar.gz`.
+
+### Extension kernel names
+
+A device type can build more than one extension kernel. Each extension kernel has a name, for example `ebpf` or `rt`. meta-balena derives every package name, provider, deploy directory and `work-shared` directory from that name, through `KERNEL_EXTENSION_PN`:
+
+| Item | Value |
+| --- | --- |
+| Kernel package name and prefix | `kernel-extension-<name>` |
+| Provider | `virtual/kernel-extension-<name>` |
+| Deploy directory, `KERNEL_EXTENSION_DEPLOY_DIR` | `${DEPLOY_DIR_IMAGE}/kernel-extension-<name>` |
+| Staging directories | `${TMPDIR}/work-shared/${MACHINE}/kernel-extension-<name>/` |
+
+Two variables connect the recipes:
+
+* `KERNEL_EXTENSION_NAMES` declares the extension kernels of a device type. The device layer sets it once, in `conf/layer.conf`, for example `KERNEL_EXTENSION_NAMES:<machine> = "ebpf rt"`. meta-balena creates the helper recipes for each name from this list: `kernel-devsrc-extension-headers-<name>`, `make-mod-scripts-extension-<name>`, `kernel-headers-test-extension-<name>` and `kernel-image-initramfs-extension-<name>`.
+* `KERNEL_EXTENSION_NAME` selects one extension kernel. The kernel recipe and the image recipe of an extension both set it to the same name.
+
+BitBake skips a recipe whose `KERNEL_EXTENSION_NAME` is not in `KERNEL_EXTENSION_NAMES`. The skip message names the cause.
 
 ## Automatic kernel-override detection
 
@@ -110,6 +128,7 @@ require recipes-kernel/linux/linux-<bsp>_<ver>.inc
 require recipes-kernel/linux/linux-<bsp>-extension.inc
 require linux-<bsp>-balena_<ver>.inc
 inherit kernel-ebpf
+KERNEL_EXTENSION_NAME = "ebpf"
 ```
 
 with the device-agnostic part in `linux-<bsp>-extension.inc`:
@@ -124,7 +143,8 @@ Things to know:
 
 * `inherit kernel-extension` goes after the requires. See [kernel override build support](#kernel-override-build-support).
 * `FILESPATH` follows the new `PN`. Add `FILESEXTRAPATHS:prepend := "${THISDIR}/linux-<bsp>:${THISDIR}/${MACHINE}:"` to recover the base recipe's patch and machine directories.
-* `PREFERRED_VERSION_linux-<bsp>` does not match the new `PN`. Add `PREFERRED_VERSION_linux-<bsp>-extension` to `conf/layer.conf`.
+* `PREFERRED_VERSION_linux-<bsp>` does not match the new `PN`. Add `PREFERRED_VERSION_linux-<bsp>-extension` to `conf/layer.conf`. Add one line for each extension kernel recipe.
+* Set `KERNEL_EXTENSION_NAME` in each extension kernel recipe and in its image recipe. Add the name to `KERNEL_EXTENSION_NAMES` in `conf/layer.conf`. See [extension kernel names](#extension-kernel-names).
 * Shared configuration belongs in `SRC_URI` fragments or `BALENA_CONFIGS`, never in `KERNEL_BALENA_OVERRIDE_FRAGMENTS`. That merge runs after `BALENA_CONFIGS` and only on the extension, so the two kernels would resolve a conflict differently.
 
 When comparing the base and extension kernels, only the symbols the extension asks for should differ.

@@ -19,4 +19,4 @@ INSANE_SKIP:${PN} = "arch debug-files"
 # Keep compatibility with device repositories that use the older headers
 PROVIDES = "kernel-modules-headers"
 
-BBCLASSEXTEND:append = " extension-headers"
+BBCLASSEXTEND:append = " ${@' '.join('extension-headers:' + n for n in (d.getVar('KERNEL_EXTENSION_NAMES') or '').split())}"

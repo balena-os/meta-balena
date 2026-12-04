@@ -117,14 +117,20 @@ KERNEL_INITRAMFS = "-initramfs"
 INITRAMFS_TASK = ""
 IMAGE_NAME_SUFFIX = ""
 
+# The device layer lists its extension kernels here.
+KERNEL_EXTENSION_NAMES ?= ""
+
+# Selects one extension kernel. Its recipes set it.
+KERNEL_EXTENSION_NAME ?= ""
+KERNEL_EXTENSION_PN = "kernel-extension-${KERNEL_EXTENSION_NAME}"
+
 # The extension kernel usually shares the base kernel's upstream version, so
-# its consumers pick it by deploy directory, never by version. The last path
-# component must match KERNEL_PACKAGE_NAME in kernel-extension.bbclass.
-KERNEL_EXTENSION_DEPLOY_DIR = "${DEPLOY_DIR_IMAGE}/kernel-extension"
+# its consumers pick it by deploy directory, never by version.
+KERNEL_EXTENSION_DEPLOY_DIR = "${DEPLOY_DIR_IMAGE}/${KERNEL_EXTENSION_PN}"
 
 # Extension kernel pair of the bitbake.conf staging paths.
-STAGING_KERNEL_EXTENSION_DIR = "${TMPDIR}/work-shared/${MACHINE}/kernel-extension/kernel-source"
-STAGING_KERNEL_EXTENSION_BUILDDIR = "${TMPDIR}/work-shared/${MACHINE}/kernel-extension/kernel-build-artifacts"
+STAGING_KERNEL_EXTENSION_DIR = "${TMPDIR}/work-shared/${MACHINE}/${KERNEL_EXTENSION_PN}/kernel-source"
+STAGING_KERNEL_EXTENSION_BUILDDIR = "${TMPDIR}/work-shared/${MACHINE}/${KERNEL_EXTENSION_PN}/kernel-build-artifacts"
 
 # resinOS defaults to ipk packages
 PACKAGE_CLASSES = "package_ipk"

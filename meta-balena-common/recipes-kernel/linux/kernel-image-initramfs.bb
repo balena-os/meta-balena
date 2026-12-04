@@ -22,3 +22,5 @@ do_install() {
 do_install[depends] += "${KERNEL_INITRAMFS_PROVIDER}:do_deploy"
 
 PACKAGE_ARCH = "${MACHINE_ARCH}"
+
+BBCLASSEXTEND = "${@' '.join('extension-initramfs:' + n for n in (d.getVar('KERNEL_EXTENSION_NAMES') or '').split())}"

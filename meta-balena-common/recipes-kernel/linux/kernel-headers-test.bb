@@ -47,4 +47,4 @@ do_compile() {
 do_compile[depends] += "kernel-devsrc:do_deploy"
 do_compile[network] = "1"
 
-BBCLASSEXTEND = "extension"
+BBCLASSEXTEND = "${@' '.join('extension:' + n for n in (d.getVar('KERNEL_EXTENSION_NAMES') or '').split())}"

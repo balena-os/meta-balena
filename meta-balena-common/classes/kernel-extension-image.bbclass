@@ -6,12 +6,19 @@
 
 inherit balena-hostapp-extension
 
+# Skip, because every device type parses this recipe.
+python () {
+    name = d.getVar('KERNEL_EXTENSION_NAME')
+    if name not in (d.getVar('KERNEL_EXTENSION_NAMES') or '').split():
+        raise bb.parse.SkipRecipe('KERNEL_EXTENSION_NAME "%s" is not in KERNEL_EXTENSION_NAMES' % name)
+}
+
 # :append for the reason balena-hostapp-extension.bbclass gives. Here the
 # silent result is an extension imported with no kernel content at all.
-IMAGE_INSTALL:append = " kernel-extension-modules kernel-extension-image-initramfs"
+IMAGE_INSTALL:append = " ${KERNEL_EXTENSION_PN}-modules kernel-image-initramfs-extension-${KERNEL_EXTENSION_NAME}"
 
 # x86 device types have no devicetree to package.
-IMAGE_INSTALL:append = " ${@'kernel-extension-devicetree' if d.getVar('KERNEL_DEVICETREE') else ''}"
+IMAGE_INSTALL:append = " ${@'${KERNEL_EXTENSION_PN}-devicetree' if d.getVar('KERNEL_DEVICETREE') else ''}"
 
 # Mounts left of the hostapp in mobynit's overlay stack. 100 leaves headroom
 # both directions for overlays that shadow or are shadowed by this one.
@@ -24,21 +31,21 @@ USE_DEPMOD = "0"
 # No userspace here, so /bin and /sbin would only shadow the hostapp's.
 HOSTAPP_EXTENSION_REMOVE_PATHS:append = " bin sbin"
 
-DEPENDS += "${@bb.utils.contains('BALENA_DISABLE_KERNEL_HEADERS', '1', '', 'kernel-headers-test-extension', d)}"
+DEPENDS += "${@bb.utils.contains('BALENA_DISABLE_KERNEL_HEADERS', '1', '', 'kernel-headers-test-extension-${KERNEL_EXTENSION_NAME}', d)}"
 
 do_image[depends] += " \
     kmod-native:do_populate_sysroot \
-    virtual/kernel-extension:do_deploy \
-    virtual/kernel-extension:do_packagedata \
+    virtual/${KERNEL_EXTENSION_PN}:do_deploy \
+    virtual/${KERNEL_EXTENSION_PN}:do_packagedata \
 "
 
-KERNEL_EXTENSION_DEPMOD_DIR = "${PKGDATA_DIR}/kernel-extension-depmod"
+KERNEL_EXTENSION_DEPMOD_DIR = "${PKGDATA_DIR}/${KERNEL_EXTENSION_PN}-depmod"
 
 # :append so it runs after remove_unnecessary_files.
 IMAGE_PREPROCESS_COMMAND:append = " finish_kernel_extension_modules;"
 
 finish_kernel_extension_modules() {
-    ABIFILE="${KERNEL_EXTENSION_DEPMOD_DIR}/kernel-extension-abiversion"
+    ABIFILE="${KERNEL_EXTENSION_DEPMOD_DIR}/${KERNEL_EXTENSION_PN}-abiversion"
     [ -r "${ABIFILE}" ] || bbfatal "extension kernel release not found at ${ABIFILE}"
     KVER=$(cat "${ABIFILE}")
     SYSMAP="${KERNEL_EXTENSION_DEPMOD_DIR}/System.map-${KVER}"

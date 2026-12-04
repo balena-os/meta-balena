@@ -3,4 +3,6 @@ LICENSE = "MIT"
 
 inherit kernel-extension-image
 
+KERNEL_EXTENSION_NAME = "ebpf"
+
 IMAGE_INSTALL:append = " bpftool libbpf"

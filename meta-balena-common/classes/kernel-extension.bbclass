@@ -11,10 +11,17 @@
 # Brand this as the extension kernel, not a second virtual/kernel provider.
 # kernel.bbclass adds virtual/kernel to PROVIDES unconditionally, so only a
 # plain "=" evaluated after the require chain drops it.
-KERNEL_PACKAGE_NAME = "kernel-extension"
-PROVIDES = "virtual/kernel-extension"
+KERNEL_PACKAGE_NAME = "${KERNEL_EXTENSION_PN}"
+PROVIDES = "virtual/${KERNEL_EXTENSION_PN}"
 
 DESTDIR = "${DEPLOYDIR}/${KERNEL_PACKAGE_NAME}"
+
+# Skip, because other machines also parse this recipe.
+python () {
+    name = d.getVar('KERNEL_EXTENSION_NAME')
+    if name not in (d.getVar('KERNEL_EXTENSION_NAMES') or '').split():
+        raise bb.parse.SkipRecipe('KERNEL_EXTENSION_NAME "%s" is not in KERNEL_EXTENSION_NAMES' % name)
+}
 
 # Runs after kernel.bbclass, which moves both into WORKDIR.
 python () {
