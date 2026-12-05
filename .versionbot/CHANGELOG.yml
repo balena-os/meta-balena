@@ -1,4 +1,47 @@
 - commits:
+    - subject: "initrdscripts: remove clk_ and pd_ignore_unused params before kexec"
+      hash: 203af86ce5c4bfc0e9d9893c9c1cc9be1a3e6a1c
+      body: |
+        On some devices we add clk_ignore_unused and pd_ignore_unsed parameters
+        to prevent the bootloader from disabling devices it doesn't have
+        the drivers for. That's fine for the bootloader as it's short-lived
+        but we don't want it for the final kernel with proper drivers.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Michal Toman <michalt@balena.io>
+        signed-off-by: Michal Toman <michalt@balena.io>
+      author: Michal Toman
+      nested: []
+    - subject: "hup-hooks: reset bootcount after updating the balena bootloader"
+      hash: 4e570b4ea04e989ebffb9b0e0c8a1e18728db8fe
+      body: |
+        Right now updating the balena bootloader during HUP does not reset
+        bootcount. This is fine during regular operation, because it is
+        always reset to 0 by rollback-clear-bootcount.
+
+        There is a corner-case when migrating to the balena bootloader though.
+        If the initial update fails for any reason and hits rollback-altboot,
+        it leaves a stale bootenv file in the boot partition with bootcount=3
+        already set. The rollback itself works and the old OS version comes up
+        properly, however a subsequent attempt to update to the balena
+        bootloader reuses the stale bootenv file without resetting bootcount.
+        That means it starts with bootcount=3 and immediately triggers
+        rollback-altboot, without trying to boot once.
+
+        This patch makes the HUP hook reset bootcount to 0 after the balena
+        bootloader has been updated.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Michal Toman <michalt@balena.io>
+        signed-off-by: Michal Toman <michalt@balena.io>
+      author: Michal Toman
+      nested: []
+  version: 9.3.3
+  title: ""
+  date: 2026-12-05T14:25:08.012Z
+- commits:
     - subject: "classes/resin-u-boot: Fix the crc32 command for Yocto 5.1 and U-Boot"
       hash: 4ee37fb9779b85cd06b75294b26edf4e42cc2a42
       body: |

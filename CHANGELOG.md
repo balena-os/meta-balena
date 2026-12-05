@@ -1,6 +1,12 @@
 Change log
 -----------
 
+# v9.3.3
+## (2026-12-05)
+
+* initrdscripts: remove clk_ and pd_ignore_unused params before kexec [Michal Toman]
+* hup-hooks: reset bootcount after updating the balena bootloader [Michal Toman]
+
 # v9.3.2
 ## (2026-12-04)
 
