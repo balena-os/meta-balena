@@ -49,14 +49,16 @@ const restoreConfig = async (worker, link, test) => {
  * Ask the test_firmware module to load FIRMWARE_FILENAME.
  * if the firmware is found, the content is of the fw is written to /dev/test_firmware
  * otherwise, /dev/test_firmware is empty
+ * Returns the modprobe exit code and the content.
  */
 const requestFirmware = async (worker, link) => {
-    await worker.executeCommandInHostOS('modprobe test_firmware', link);
+    // Without the module the request also reads empty
+    const code = await worker.executeCommandInHostOS('modprobe test_firmware ; echo $?', link);
     const content = await worker.executeCommandInHostOS(
         `sh -c 'echo -n ${FIRMWARE_FILENAME} > ${TRIGGER_PATH}; cat /dev/test_firmware'`,
         link,
     );
-    return content.trim();
+    return { code: code.trim(), content: content.trim() };
 };
 
 /**
@@ -157,7 +159,8 @@ const verifyFirmwareContainerState = async (worker, link, test) => {
 const testFirmwareNotFound = async (worker, link, test) => {
     test.comment('Requesting firmware before the extra-firmware container (expect failure)...');
 
-    const content = await requestFirmware(worker, link);
+    const { code, content } = await requestFirmware(worker, link);
+    test.is(code, '0', 'The test_firmware module should load');
     test.is(content, '', 'Firmware should NOT be found');
 };
 
@@ -167,7 +170,8 @@ const testFirmwareNotFound = async (worker, link, test) => {
 const testFirmwareFound = async (worker, link, test) => {
     test.comment('Requesting firmware from the extra path (expect success)...');
 
-    const content = await requestFirmware(worker, link);
+    const { code, content } = await requestFirmware(worker, link);
+    test.is(code, '0', 'The test_firmware module should load');
     test.is(content, 'balena', 'Firmware content should be verified');
 };
 
