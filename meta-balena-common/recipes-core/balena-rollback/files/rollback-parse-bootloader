@@ -44,10 +44,13 @@ fi
 upgrade_available=`"${CAT}" "${BOOTLOADER_FILE}" |  grep "upgrade_available=" | cut -d'=' -f 2`
 resin_root_part=`"${CAT}" "${BOOTLOADER_FILE}" | grep "resin_root_part=" | cut -d'=' -f 2`
 
-if [ -z "${upgrade_available}" ]; then
-	echo "Rollback: Could not find upgrade_available variable in bootloader environment"
+case "${upgrade_available}" in
+0 | 1) ;;
+*)
+	echo "Rollback: invalid upgrade_available in bootloader environment"
 	exit 1
-fi
+	;;
+esac
 
 if [ -z "${resin_root_part}" ]; then
 	echo "Rollback: Could not find resin_root_part variable in bootloader environment"
