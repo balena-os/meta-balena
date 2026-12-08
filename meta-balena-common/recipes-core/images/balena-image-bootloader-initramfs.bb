@@ -16,6 +16,7 @@ PACKAGE_INSTALL = " \
     initramfs-module-mount-data \
     initramfs-module-udev \
     initramfs-framework-base \
+    initramfs-module-checkflasher \
     udev \
 "
 
