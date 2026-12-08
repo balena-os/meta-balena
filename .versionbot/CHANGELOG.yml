@@ -1,4 +1,41 @@
 - commits:
+    - subject: "os-helpers: safe-reboot: read every override lock form"
+      hash: 37622d72351b183f271a6d92e95cafca6ba90139
+      body: >
+        safe_reboot reads the raw cloud config from the supervisor dump.
+
+
+        It arrives in several forms:
+
+
+        * As RESIN_OVERRIDE_LOCK "1" from the dashbaord, which failed the
+
+        check for "true".
+
+        * As BALENA_SUPERVISOR_OVERRIDE_LOCK from CLI and API, never read.
+
+
+        In both cases a HUP waited on a held update lock while the supervisor
+        overrode
+
+        it for application updates.
+
+
+        This commit reads the prefixed names and accept the values the
+        supervisor
+
+        treats as true. The safe-reboot test used "true", which hid the failure.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alex Gonzalez <alexg@balena.io>
+        signed-off-by: Alex Gonzalez <alexg@balena.io>
+      author: Alex Gonzalez
+      nested: []
+  version: 9.3.4
+  title: ""
+  date: 2026-12-08T17:18:19.589Z
+- commits:
     - subject: "initrdscripts: remove clk_ and pd_ignore_unused params before kexec"
       hash: 203af86ce5c4bfc0e9d9893c9c1cc9be1a3e6a1c
       body: |

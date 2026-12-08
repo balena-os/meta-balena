@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.3.4
+## (2026-12-08)
+
+* os-helpers: safe-reboot: read every override lock form [Alex Gonzalez]
+
 # v9.3.3
 ## (2026-12-05)
 
