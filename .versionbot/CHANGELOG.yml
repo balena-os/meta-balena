@@ -1,4 +1,93 @@
 - commits:
+    - subject: Update balena-supervisor to v20.1.2
+      hash: 88a6533765f4faa389a23738fbec36921dbb1beb
+      body: |
+        Update balena-supervisor from 20.0.14 to 20.1.2
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: balena-renovate[bot]
+      nested:
+        - commits:
+            - subject: Apply request scope to volumes removed by cleanup-volumes
+              hash: 580ce324ec98a275df5ac39bec783c3e46367c90
+              body: >
+                Protect all target state volumes regardless of the request scope
+                and
+
+                only remove volumes that belong to apps in scope of the request.
+              footer:
+                See: https://claude.ai/security/findings/find_01GZvqBm1Zfg3cKvRAeXgvW5
+                see: https://claude.ai/security/findings/find_01GZvqBm1Zfg3cKvRAeXgvW5
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.1.2
+          title: ""
+          date: 2026-12-10T17:50:32.170Z
+        - commits:
+            - subject: Remove rslave propagation from ca-certificates feature mounts
+              hash: ce81ccef7408ef0c040412904006a86f31e59093
+              body: >
+                rslave propagation is too broad and unnecessary, since changes
+                to the
+
+                host certificates require a container restart anyway. Leave
+                propagation
+
+                private and mount /usr/share/ca-certificates/balena read-only
+
+                explicitly so the writable submount is not exposed.
+              footer:
+                Change-type: patch
+                change-type: patch
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.1.1
+          title: ""
+          date: 2026-12-09T21:24:36.666Z
+        - commits:
+            - subject: Add io.balena.features.ca-certificates feature label
+              hash: 06ab038888d3781024d30ee67848295f5763ed22
+              body: >
+                Services with the label get the host CA store bind-mounted
+                read-only:
+
+                /etc/ssl/certs at /host/ssl/certs and /usr/share/ca-certificates
+                at the
+
+                same path (both with rslave propagation), and
+                /etc/ca-certificates.conf
+
+                at /host/ca-certificates.conf. SSL_CERT_FILE and SSL_CERT_DIR
+                are set to
+
+                the mounted bundle, overriding any service values, so the
+                container
+
+                trusts the host CAs, including a custom balenaRootCA.
+
+
+                The binds use the long syntax, so the engine fails instead of
+                creating
+
+                a missing source path.
+
+
+                The label is also enabled for the core-next service.
+              footer:
+                Change-type: minor
+                change-type: minor
+              author: Felipe Lalanne
+              nested: []
+          version: balena-supervisor-20.1.0
+          title: ""
+          date: 2026-12-04T22:14:22.599Z
+  version: 9.3.5
+  title: ""
+  date: 2026-12-10T20:21:32.770Z
+- commits:
     - subject: "os-helpers: safe-reboot: read every override lock form"
       hash: 37622d72351b183f271a6d92e95cafca6ba90139
       body: >
