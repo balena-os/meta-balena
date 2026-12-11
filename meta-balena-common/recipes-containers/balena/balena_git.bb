@@ -18,7 +18,7 @@ inherit useradd
 BALENA_VERSION = "v25.0.14"
 BALENA_BRANCH = "release/v25.0"
 
-SRCREV = "338143c6a6ec84d7b6e6382a0beb6ce444f0ce0b"
+SRCREV = "6c6670ffc353478a3c6289596a9b1f1dae22f094"
 # NOTE: update patches when bumping major versions
 # [0] will have up-to-date versions, make sure poky version matches what
 # meta-balena uses
