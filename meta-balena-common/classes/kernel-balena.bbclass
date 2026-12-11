@@ -140,6 +140,7 @@ BALENA_CONFIGS ?= " \
     nfsfs \
     apple_hfs \
     nf_tables \
+    nfnetlink \
     dummy \
     uinput \
     no-debug-info \
@@ -657,6 +658,20 @@ BALENA_CONFIGS[nf_tables_set] = "CONFIG_NF_TABLES_SET=m"
 
 BALENA_CONFIGS:append = " ${@configure_from_version("5.17", "", " nft_counter", d)}"
 BALENA_CONFIGS[nft_counter] = "CONFIG_NFT_COUNTER=m"
+
+# Build nfnetlink in. systemd (PID 1) opens a NETLINK_NETFILTER socket early in
+# the boot. With nfnetlink as a module (selected by CONFIG_NF_TABLES=m), the
+# kernel loads it on demand and PID 1 waits for modprobe. Since Linux 5.17,
+# do_init_module() calls async_synchronize_full() unless the module requests
+# asynchronous probing, so that load also waits for every pending asynchronous
+# probe, such as a USB storage device spinning up. A USB card reader without a
+# card made PID 1 wait for about 10 seconds, and the 10 second systemd hardware
+# watchdog reset the board. NETFILTER_NETLINK has no prompt, so build it in
+# through an option that selects it: the conntrack netlink interface.
+BALENA_CONFIGS[nfnetlink] = " \
+    CONFIG_NF_CT_NETLINK=y \
+    CONFIG_NETFILTER_NETLINK=y \
+    "
 
 BALENA_CONFIGS[task-accounting] = " \
     CONFIG_TASKSTATS=y \
