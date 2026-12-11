@@ -18,6 +18,7 @@ SRC_URI:append = " \
     file://recovery \
     file://migrate \
     file://zram \
+    file://checkflasher \
     "
 
 do_install:append() {
@@ -46,6 +47,7 @@ do_install:append() {
     sed -i -e "s,@@KERNEL_IMAGETYPE@@,${KERNEL_IMAGETYPE}," "${D}/init.d/92-kexec"
     sed -i -e "s,@@KERNEL_IMAGETYPE@@,${KERNEL_IMAGETYPE}," "${D}/init.d/92-migrate"
     install -m 0755 ${UNPACKDIR}/zram ${D}/init.d/12-zram
+    install -m 0755 ${UNPACKDIR}/checkflasher ${D}/init.d/11-checkflasher
 }
 
 PACKAGES:append = " \
@@ -63,6 +65,7 @@ PACKAGES:append = " \
     initramfs-module-recovery \
     initramfs-module-migrate \
     initramfs-module-zram \
+    initramfs-module-checkflasher \
     "
 
 RRECOMMENDS:${PN}-base += "initramfs-module-rootfs"
@@ -135,6 +138,10 @@ FILES:initramfs-module-migrate = "/init.d/92-migrate"
 SUMMARY:initramfs-module-zram = "Mount tmp as zram"
 RDEPENDS:initramfs-module-zram = "${PN}-base util-linux-zramctl"
 FILES:initramfs-module-zram = "/init.d/12-zram"
+
+SUMMARY:initramfs-module-checkflasher = "Check if a flasher image is available on connected media and if so set bootparam_flasher and bootparam_root"
+RDEPENDS:initramfs-module-checkflasher = "${PN}-base"
+FILES:initramfs-module-checkflasher = "/init.d/11-checkflasher"
 
 SUMMARY:initramfs-module-mount-data = "Mount data partition during stage-2 for kernel-override resolution"
 RDEPENDS:initramfs-module-mount-data = "${PN}-base os-helpers-bootenv os-helpers-fs os-helpers-logging"

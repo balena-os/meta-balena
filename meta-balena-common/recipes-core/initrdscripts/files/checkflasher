@@ -1,0 +1,22 @@
+#!/bin/sh
+
+checkflasher_enabled() {
+    return 0
+}
+
+checkflasher_run() {
+    if command -v udevadm >/dev/null 2>&1; then
+        udevadm settle --timeout=5 >/dev/null 2>&1
+    fi
+
+    i=0
+    while [ ! -e /dev/disk/by-label/flash-rootA ] && [ ! -e /dev/disk/by-label/resin-boot ] && [ $i -lt 50 ]; do
+        sleep 0.1
+        i=$((i + 1))
+    done
+
+    if [ -e /dev/disk/by-label/flash-rootA ]; then
+        export bootparam_flasher="true"
+        export bootparam_root="/dev/disk/by-label/flash-rootA"
+    fi
+}
