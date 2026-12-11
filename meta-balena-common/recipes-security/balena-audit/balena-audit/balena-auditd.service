@@ -1,0 +1,28 @@
+[Unit]
+Description=Security Auditing Service
+Documentation=man:auditd(8)
+DefaultDependencies=no
+After=local-fs.target systemd-tmpfiles-setup.service
+Before=sysinit.target shutdown.target
+# The audit package's own unit reads /etc/audit, which this OS block does not
+# ship. Never run both: only one daemon can register with the kernel.
+Conflicts=shutdown.target auditd.service
+RefuseManualStop=yes
+ConditionKernelCommandLine=!audit=0
+ConditionKernelCommandLine=!audit=off
+
+[Service]
+Type=forking
+PIDFile=/run/auditd.pid
+ExecStart=@SBINDIR@/auditd -c @BALENA_AUDIT_CONFDIR@
+Restart=on-failure
+# Do not restart for intentional exits, see EXIT CODES in auditd(8)
+RestartPreventExitStatus=2 4 6
+MemoryDenyWriteExecute=true
+LockPersonality=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target

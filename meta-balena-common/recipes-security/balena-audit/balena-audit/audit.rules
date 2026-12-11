@@ -1,0 +1,27 @@
+## Loaded at boot by balena-audit-rules.service with auditctl -R.
+##
+## auditctl only honours '#' at the start of a line. A trailing comment parses
+## as arguments, so every comment is on its own line.
+##
+## auditctl -R stops at the first line it cannot parse, and everything after it,
+## including the lock below, is skipped. Keep rules arch-agnostic: no -F arch=
+## syscall rules, as syscall names and numbers differ per architecture.
+##
+## refs: https://man7.org/linux/man-pages/man8/auditctl.8.html
+##       https://man7.org/linux/man-pages/man7/audit.rules.7.html
+
+-D
+-b 8192
+-f 1
+
+## NetworkManager connection profiles: Wi-Fi credentials and connectivity
+## config, on the boot partition on every balenaOS device type. A watch on a
+## directory covers its subtree. The boot partition must be mounted when the
+## rules load, which balena-audit-rules.service orders for by depending on
+## resin-boot.service.
+-w /mnt/boot/system-connections -p wa -k system_connections
+
+## Lock the configuration: from here until reboot the kernel rejects adding,
+## removing or flushing rules and disabling audit, from any process including
+## root. A rule change ships as a new OS block release. Must stay the last line.
+-e 2
