@@ -147,6 +147,11 @@ hostname:pn-base-files = ""
 
 BAD_RECOMMENDATIONS += "shared-mime-info"
 
+# Automount and autonet udev rules are not
+# necessary in balenaOS because media isn't automounted
+# and net interfaces are managed by NetworkManager
+BAD_RECOMMENDATIONS += "udev-extraconf"
+
 # ARM data -> instruction cache consistency bug in latest UPX
 # Downgrade to avoid this bug
 # https://github.com/upx/upx/issues/225
