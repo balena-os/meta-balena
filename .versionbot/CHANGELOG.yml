@@ -1,4 +1,33 @@
 - commits:
+    - subject: "balena-audit-extension: add audit OS block"
+      hash: b66ce97f2d90fabeecd46c1322720e878cdbd34a
+      body: |
+        Add an extend-only OS block that runs the Linux audit daemon and sends
+        audit records to the host journal through the audisp-syslog plugin. No
+        audit log is written to disk.
+
+        A new balena-audit package ships the auditd configuration, the plugin
+        configuration, the ruleset and two systemd units under /usr, and auditd
+        is started with `-c` pointing there. Nothing depends on the /etc
+        configuration or units of the audit recipe, which differ between audit
+        3.x (kirkstone) and 4.x (scarthgap onwards), so the default etc, run and
+        var strip of balena-hostapp-extension is kept.
+
+        The ruleset ends with `-e 2`: once loaded, rules cannot be added,
+        removed or flushed, and audit cannot be disabled, until the next reboot.
+      footer:
+        Change-type: minor
+        change-type: minor
+        Co-authored-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+        co-authored-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+        Signed-off-by: rahul-thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+        signed-off-by: rahul-thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+      author: rahul-thakoor
+      nested: []
+  version: 9.4.0
+  title: ""
+  date: 2026-12-14T11:58:14.942Z
+- commits:
     - subject: Update balena-supervisor to v20.1.2
       hash: 88a6533765f4faa389a23738fbec36921dbb1beb
       body: |

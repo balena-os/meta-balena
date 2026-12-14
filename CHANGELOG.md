@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.4.0
+## (2026-12-14)
+
+* balena-audit-extension: add audit OS block [rahul-thakoor]
+
 # v9.3.5
 ## (2026-12-10)
 
