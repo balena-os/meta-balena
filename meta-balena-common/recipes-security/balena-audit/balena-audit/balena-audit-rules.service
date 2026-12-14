@@ -1,0 +1,19 @@
+[Unit]
+Description=Load and lock the audit ruleset
+Documentation=man:auditctl(8)
+DefaultDependencies=no
+Wants=balena-auditd.service
+After=balena-auditd.service resin-boot.service
+Requires=resin-boot.service
+Before=shutdown.target
+Conflicts=shutdown.target
+ConditionKernelCommandLine=!audit=0
+ConditionKernelCommandLine=!audit=off
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=@SBINDIR@/auditctl -R @BALENA_AUDIT_CONFDIR@/audit.rules
+
+[Install]
+WantedBy=multi-user.target
