@@ -636,7 +636,7 @@ luks_parts_postmount_assert() {
 	_nonenc_dev=$(get_state_path_from_label "${BALENA_NONENC_BOOT_LABEL}")
 	[ -z "${_nonenc_dev}" ] && fail "Error: Could not find non-encrypted boot device for ${BALENA_NONENC_BOOT_LABEL}."
 
-	_luks_part=$(lsblk -nlo "kname,uuid,fstype,partlabel" "/dev/$(lsblk -nlo pkname "${_nonenc_dev}")" | grep "crypto_LUKS")
+	_luks_parts=$(lsblk -nlo "kname,uuid,fstype,partlabel" "/dev/$(lsblk -nlo pkname "${_nonenc_dev}")" | grep "crypto_LUKS")
 	for PART_NAME in ${DEFAULT_PARTITION_NAMES}; do
 		LUKS_LINE=$(echo "${_luks_parts}" | grep " \(balena\|resin\)-${PART_NAME}$")
 
