@@ -1,4 +1,21 @@
 - commits:
+    - subject: "os-helpers-fs: Fix typo in luks_parts_postmount_assert"
+      hash: d58c4fffc6423873b3c01a0f196274715467381b
+      body: |
+        Right now the function defines _luks_part but later uses _luks_parts.
+
+        This patch fixes the typo.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Michal Toman <michalt@balena.io>
+        signed-off-by: Michal Toman <michalt@balena.io>
+      author: Michal Toman
+      nested: []
+  version: 9.4.1
+  title: ""
+  date: 2026-12-15T18:00:03.840Z
+- commits:
     - subject: "balena-audit-extension: add audit OS block"
       hash: b66ce97f2d90fabeecd46c1322720e878cdbd34a
       body: |

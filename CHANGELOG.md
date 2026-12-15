@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.4.1
+## (2026-12-15)
+
+* os-helpers-fs: Fix typo in luks_parts_postmount_assert [Michal Toman]
+
 # v9.4.0
 ## (2026-12-14)
 
