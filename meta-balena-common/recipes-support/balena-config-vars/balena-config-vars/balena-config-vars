@@ -87,31 +87,36 @@ fi
 #
 read_config() {
     if [ -f "$CONFIG_PATH" ]; then
-        CONFIG_PARAMS=$("${CAT}" "${CONFIG_PATH}" | jq -r '@sh "
-             API_ENDPOINT=\(.apiEndpoint // "")
-             APPLICATION_ID=\(.applicationId // "")
-             BALENA_ROOT_CA=\(.balenaRootCA // "")
-             CONFIG_HOSTNAME=\(.hostname // "")
-             COUNTRY=\(.country // "")
-             DELTA_ENDPOINT=\(.deltaEndpoint // "")
-             DEVICE_API_KEY=\(.deviceApiKey // "")
-             DEVICE_ID=\(.deviceId // "")
-             DEVICE_TYPE=\(.deviceType // "")
-             DNS_SERVERS=\(.dnsServers // "8.8.8.8")
-             LISTEN_PORT=\(.listenPort // "")
-             MIXPANEL_TOKEN=\(.mixpanelToken // "")
-             NTP_SERVERS=\(.ntpServers // "")
-             OS_NET_CONN_INTERVAL=\(.os.network.connectivity.interval // 3600)
-             OS_NET_CONN_RESPONSE=\(.os.network.connectivity.response // "")
-             OS_NET_CONN_URI=\(.os.network.connectivity.uri // "")
-             OS_NET_WIFI_MACSCAN=\(.os.network.wifi.randomMacAddressScan)
-             OS_FAN_PROFILE=\(.os.fan.profile // "")
-             OS_POWER_MODE=\(.os.power.mode // "")
-             OS_EXTRA_FIRMWARE_VOLUME=\(.os.kernel.extraFirmwareVol // "")
-             PERSISTENT_LOGGING=\(.persistentLogging // false)
-             PROVISIONING_API_KEY=\(.apiKey // "")
-             REGISTERED_AT=\(.registered_at // "")
-             UUID=\(.uuid // "")
+        # An array is not a documented config.json value. jq @sh would emit
+        # it as extra words, which eval would run.
+        CONFIG_PARAMS=$("${CAT}" "${CONFIG_PATH}" | jq -r '
+             def not_an_array:
+                 if type == "array" then error("config value must not be an array") else . end;
+             @sh "
+             API_ENDPOINT=\(.apiEndpoint // "" | not_an_array)
+             APPLICATION_ID=\(.applicationId // "" | not_an_array)
+             BALENA_ROOT_CA=\(.balenaRootCA // "" | not_an_array)
+             CONFIG_HOSTNAME=\(.hostname // "" | not_an_array)
+             COUNTRY=\(.country // "" | not_an_array)
+             DELTA_ENDPOINT=\(.deltaEndpoint // "" | not_an_array)
+             DEVICE_API_KEY=\(.deviceApiKey // "" | not_an_array)
+             DEVICE_ID=\(.deviceId // "" | not_an_array)
+             DEVICE_TYPE=\(.deviceType // "" | not_an_array)
+             DNS_SERVERS=\(.dnsServers // "8.8.8.8" | not_an_array)
+             LISTEN_PORT=\(.listenPort // "" | not_an_array)
+             MIXPANEL_TOKEN=\(.mixpanelToken // "" | not_an_array)
+             NTP_SERVERS=\(.ntpServers // "" | not_an_array)
+             OS_NET_CONN_INTERVAL=\(.os.network.connectivity.interval // 3600 | not_an_array)
+             OS_NET_CONN_RESPONSE=\(.os.network.connectivity.response // "" | not_an_array)
+             OS_NET_CONN_URI=\(.os.network.connectivity.uri // "" | not_an_array)
+             OS_NET_WIFI_MACSCAN=\(.os.network.wifi.randomMacAddressScan | not_an_array)
+             OS_FAN_PROFILE=\(.os.fan.profile // "" | not_an_array)
+             OS_POWER_MODE=\(.os.power.mode // "" | not_an_array)
+             OS_EXTRA_FIRMWARE_VOLUME=\(.os.kernel.extraFirmwareVol // "" | not_an_array)
+             PERSISTENT_LOGGING=\(.persistentLogging // false | not_an_array)
+             PROVISIONING_API_KEY=\(.apiKey // "" | not_an_array)
+             REGISTERED_AT=\(.registered_at // "" | not_an_array)
+             UUID=\(.uuid // "" | not_an_array)
              "')
         RESULT=$?
         if [ "$RESULT" = "4" ]; then
