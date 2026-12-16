@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.4.3
+## (2026-12-16)
+
+* Update balena-engine to mlkem768 version [Harald Fischer]
+
 # v9.4.2
 ## (2026-12-16)
 

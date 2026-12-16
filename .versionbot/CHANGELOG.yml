@@ -1,4 +1,18 @@
 - commits:
+    - subject: Update balena-engine to mlkem768 version
+      hash: 0c6d3cbf4706fa7e4d7286d645175d9ba88bd646
+      body: ""
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Harald Fischer <harald@balena.io>
+        signed-off-by: Harald Fischer <harald@balena.io>
+      author: Harald Fischer
+      nested: []
+  version: 9.4.3
+  title: ""
+  date: 2026-12-16T20:04:01.504Z
+- commits:
     - subject: "test/os: Adapt Beaglebone overlay test to new way of loading dtb
         overlays"
       hash: 9404505c72f5f9ff9c0023fd24f2180fd93b4813
