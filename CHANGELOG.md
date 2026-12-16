@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.4.2
+## (2026-12-16)
+
+* test/os: Adapt Beaglebone overlay test to new way of loading dtb overlays [Florin Sarbu]
+
 # v9.4.1
 ## (2026-12-15)
 

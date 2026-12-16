@@ -1,4 +1,29 @@
 - commits:
+    - subject: "test/os: Adapt Beaglebone overlay test to new way of loading dtb
+        overlays"
+      hash: 9404505c72f5f9ff9c0023fd24f2180fd93b4813
+      body: >
+        Moving to Yocto Wrynose we update u-boot to version 2025 and by doing so
+        we drop
+
+        the u-boot cape manager patches which are unmaintained and instead we
+        rely on using
+
+        "fdt apply" over space separated dtbo entries added to an
+        "overlay_files" variable
+
+        declared in the /mnt/boot/extra_uEnv.txt file.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Florin Sarbu <florin@balena.io>
+        signed-off-by: Florin Sarbu <florin@balena.io>
+      author: Florin Sarbu
+      nested: []
+  version: 9.4.2
+  title: ""
+  date: 2026-12-16T07:18:47.908Z
+- commits:
     - subject: "os-helpers-fs: Fix typo in luks_parts_postmount_assert"
       hash: d58c4fffc6423873b3c01a0f196274715467381b
       body: |
