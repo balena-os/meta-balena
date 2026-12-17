@@ -33,6 +33,14 @@
       "packageNameTemplate": "balena-os/balena-supervisor",
       "datasourceTemplate": "github-tags",
       "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "description": "Build-time container base images, opted in with a '# renovate:' comment above FROM",
+      "fileMatch": ["(^|/)Dockerfile$"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\nFROM\\s+(?<packageName>[^\\s:@]+):(?<currentValue>[^@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
+      ],
+      "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}}\nFROM {{{packageName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}"
     }
   ],
   "packageRules": [
@@ -55,6 +63,12 @@
       "matchDepNames": ["balena-supervisor"],
       "matchUpdateTypes": ["major"],
       "commitBody": "Update {{depName}} from {{currentVersion}} to {{newVersion}}\n\nChange-type: minor"
+    },
+    {
+      "description": "docker-disk build container: no major docker-dind upgrades, only minor/patch/digest",
+      "matchDepNames": ["docker-disk-dind"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }
