@@ -176,6 +176,9 @@ const FAST_VALIDATE =
 const RESTORE_VALIDATE =
 	`f=${VALIDATE_UNIT} ; [ -f "$f.leviathan" ] && mv "$f.leviathan" "$f" && sync -f "$f" ; true`;
 
+// mobynit reads it in the claim and at the pivot
+const NO_OVERLAYS = 'mobynit.no_overlays';
+
 const LOCK_PATH = '/tmp/balena/updates.lock';
 
 const takeUpdateLock = async (that) => {
@@ -538,6 +541,166 @@ module.exports = {
 					'',
 					'Should leave the kernel override rejection record empty',
 				);
+			},
+		},
+		{
+			title: 'mobynit.no_overlays boots the plain OS and keeps the arm',
+			run: async function (test) {
+				const gate = this.extensionsGate;
+				if (!ext.opened(test, skipReason(gate, OVERLAYS))) {
+					return;
+				}
+
+				// A secure boot image signs its command line
+				if (['1', 'true'].includes(process.env.FLASHER_SECUREBOOT)) {
+					test.plan(0, 'The command line is signed on a secure boot image');
+					return;
+				}
+				const cmdline = await ext.cmdlineHook(this);
+				if (cmdline === null) {
+					test.plan(0, 'No hook sets the kernel command line on this device');
+					return;
+				}
+
+				const slot = await ext.runningSlot(this);
+				const armedEnv = await ext.bootEnv(this);
+				const armed = armedEnv.kernel_override_abi || '';
+				const committed = armedEnv[`kernel_override_abi_committed_${slot}`] || '';
+				const record = await ext.rejectionRecord(this);
+
+				await ext.assertPlaced(
+					this,
+					test,
+					gate,
+					'before the overlays are disabled',
+				);
+
+				this.suite.teardown.register(() => {
+					return cmdline.restore();
+				});
+				test.is(
+					await cmdline.add(NO_OVERLAYS),
+					'0',
+					`Should add ${NO_OVERLAYS} to ${cmdline.path}`,
+				);
+
+				let boots = await ext.bootCount(this);
+				let boot = await ext.bootId(this);
+				await this.worker.rebootDut(this.link);
+				await waitForReboot(
+					this,
+					test,
+					boot,
+					'Should reboot with the overlays disabled',
+				);
+				boot = await ext.bootId(this);
+				await waitForHostUnits(this, gate);
+				await ext.captureKernelLog(this);
+				await assertBootHolds(this, test, boot, 'with the overlays disabled');
+
+				test.is(
+					(await ext.bootCount(this)) - boots,
+					1,
+					'Should take exactly one reboot to disable the overlays',
+				);
+
+				// Without the flag every assertion below passes for nothing
+				test.ok(
+					await ext.cmdlineHas(this, NO_OVERLAYS),
+					`Should boot with ${NO_OVERLAYS} on the command line`,
+				);
+
+				await ext.assertNotPlaced(
+					this,
+					test,
+					gate,
+					'with the overlays disabled',
+				);
+
+				if (gate.kernelOverride) {
+					test.is(
+						await ext.modulesMounts(this),
+						'0',
+						'Should bind nothing over the modules tree with the overlays disabled',
+					);
+					test.is(
+						await ext.cmdlineAbi(this),
+						'',
+						'Should boot the stock kernel while nothing is mounted',
+					);
+				}
+
+				// Disabling the overlays is not a failed trial
+				const env = await ext.bootEnv(this);
+				test.is(
+					env.kernel_override_abi || '',
+					armed,
+					'Should keep the armed override',
+				);
+				test.is(
+					env[`kernel_override_abi_committed_${slot}`] || '',
+					committed,
+					`Should keep the committed override of slot ${slot}`,
+				);
+				test.is(
+					await ext.rejectionRecord(this),
+					record,
+					'Should leave the kernel override rejection record unchanged',
+				);
+
+				test.is(
+					await cmdline.restore(),
+					'0',
+					`Should restore ${cmdline.path}`,
+				);
+
+				boots = await ext.bootCount(this);
+				boot = await ext.bootId(this);
+				await this.worker.rebootDut(this.link);
+				await waitForReboot(
+					this,
+					test,
+					boot,
+					'Should reboot with the overlays enabled again',
+				);
+				boot = await ext.bootId(this);
+				await waitForHostUnits(this, gate);
+				await ext.captureKernelLog(this);
+				await assertBootHolds(
+					this,
+					test,
+					boot,
+					'with the overlays enabled again',
+				);
+
+				test.is(
+					(await ext.bootCount(this)) - boots,
+					1,
+					'Should take exactly one reboot to enable the overlays again',
+				);
+				test.ok(
+					!(await ext.cmdlineHas(this, NO_OVERLAYS)),
+					`Should boot without ${NO_OVERLAYS} on the command line`,
+				);
+
+				await ext.assertPlaced(
+					this,
+					test,
+					gate,
+					'after the overlays are enabled again',
+				);
+
+				if (gate.kernelOverride) {
+					test.is(
+						await ext.cmdlineAbi(this),
+						armed,
+						'Should boot the override kernel again',
+					);
+				}
+
+				for (const service of gate.services) {
+					await ext.probe(this, test, service);
+				}
 			},
 		},
 		{
