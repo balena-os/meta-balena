@@ -12,7 +12,7 @@ const { join } = require('path');
 
 const common = require('./extensions-common');
 
-const { CLASS_LABEL, host } = common;
+const { CLASS_LABEL, exitCode, host } = common;
 
 // Errors carry the request options, so drop the token
 const apiRequest = async (options) => {
@@ -92,6 +92,49 @@ const unitState = async (that, unit, tries = null) => {
 		`systemctl show -p ActiveState --value ${unit} || true`,
 		tries,
 	);
+};
+
+// vfat keeps no modes, so cp restores the original
+const cmdlineFile = (path) => {
+	return {
+		path: path,
+		add: (arg) => {
+			return (
+				`cp ${path} ${path}.leviathan && ` +
+				`sed -i '1s/$/ ${arg}/' ${path} && sync -f ${path}`
+			);
+		},
+		restore:
+			`[ -f ${path}.leviathan ] && mv ${path}.leviathan ${path} && ` +
+			`sync -f ${path}`,
+	};
+};
+
+// kexec passes this command line to the main kernel.
+// Add one hook for each boot file.
+const CMDLINE_HOOKS = [cmdlineFile('/mnt/boot/cmdline.txt')];
+
+// Returns null when no hook applies on this device.
+// add and restore take effect on the next boot.
+const cmdlineHook = async (that) => {
+	for (const hook of CMDLINE_HOOKS) {
+		if ((await exitCode(that, `test -f ${hook.path}`)) === '0') {
+			return {
+				path: hook.path,
+				add: (arg) => {
+					return exitCode(that, hook.add(arg));
+				},
+				restore: () => {
+					return exitCode(that, hook.restore);
+				},
+			};
+		}
+	}
+	return null;
+};
+
+const cmdlineHas = async (that, arg) => {
+	return (await exitCode(that, `grep -qw ${arg} /proc/cmdline`)) === '0';
 };
 
 const apiBase = async (that) => {
@@ -283,6 +326,8 @@ module.exports = {
 	applicationId,
 	boardRev,
 	bootCount,
+	cmdlineHas,
+	cmdlineHook,
 	containerShape,
 	deactivateProfiles,
 	discoverProfiles,
