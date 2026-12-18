@@ -269,10 +269,19 @@ get_internal_device() {
   # redirect lsblk error to null as when rootf is a memory device we expect the error
   _current_root=$(findmnt --noheadings --canonicalize --output SOURCE / | xargs lsblk -no pkname 2> /dev/null || true)
   for device_pattern in ${1}; do
+    # Sanitize the pattern: allow only letters, digits, . _ : / @ + , = - and
+    # glob characters (* ? [ ] ! ^). Reject path components starting with "."
+    if ! [[ "${device_pattern}" =~ ^[][A-Za-z0-9._:/@+,=*?!^-]+$ ]] || \
+            [[ "/${device_pattern}" == */.* ]]; then
+      warn "Ignoring invalid device pattern"
+      continue
+    fi
     info "Searching for devices matching pattern /dev/${device_pattern}"
-    # shellcheck disable=SC2046
-    ! IFS=$'\n' read -rd '' -a devices <<< \
-        "$(ls $(eval echo "/dev/${device_pattern}") 2>/dev/null)"
+    devices=()
+    # shellcheck disable=SC2086
+    for device in /dev/${device_pattern}; do
+      [ -e "${device}" ] && devices+=("${device}")
+    done
     for device in "${devices[@]}"; do
       if [[ "/dev/${_current_root}" = "${device}" ]]; then
           info "${device} is our install media, skip it..."
