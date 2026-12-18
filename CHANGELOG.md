@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.4.4
+## (2026-12-18)
+
+* conf/distro: Add udev-extraconf to BAD_RECOMMENDATIONS [Alexandru Costache]
+
 # v9.4.3
 ## (2026-12-16)
 

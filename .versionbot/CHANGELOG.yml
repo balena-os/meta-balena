@@ -1,4 +1,22 @@
 - commits:
+    - subject: "conf/distro: Add udev-extraconf to BAD_RECOMMENDATIONS"
+      hash: 424f81daa749ffa9e4994a5f6720bff0ba973da0
+      body: |
+        ... because it installs udev rules for automounting
+        and net interfaces bring-up, which balenaOS does not
+        need or use - media is not automounted and network
+        interfaces are managed by NetworkManager.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+        signed-off-by: Alexandru Costache <alexandru@balena.io>
+      author: Alexandru Costache
+      nested: []
+  version: 9.4.4
+  title: ""
+  date: 2026-12-18T10:01:47.967Z
+- commits:
     - subject: Update balena-engine to mlkem768 version
       hash: 0c6d3cbf4706fa7e4d7286d645175d9ba88bd646
       body: ""
