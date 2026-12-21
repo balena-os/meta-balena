@@ -1,6 +1,18 @@
 Change log
 -----------
 
+# v9.4.5
+## (2026-12-21)
+
+* tests: hup: join the previous release to a fleet [Alex Gonzalez]
+* rollback-clear-bootcount: drop the unused parse-bootloader source [Alex Gonzalez]
+* tests: anchor the rollback-health sed patterns in the smoke test [Alex Gonzalez]
+* tests: assert the extra-firmware module loads [Alex Gonzalez]
+* tests: os: connectivity: retry the interface lookup [Alex Gonzalez]
+* tests: add hostapp extension tests to the cloud suite [Alex Gonzalez]
+* tests: add extension hup tests from a previous release [Alex Gonzalez]
+* tests: add extension hup tests [Alex Gonzalez]
+
 # v9.4.4
 ## (2026-12-18)
 

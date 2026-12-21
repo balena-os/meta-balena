@@ -1,4 +1,131 @@
 - commits:
+    - subject: "tests: hup: join the previous release to a fleet"
+      hash: 4de71352e11e5fe90821ec4d1aebb3e8916d72ff
+      body: |
+        The previous release tests skip because their gate needs core-next which
+        the supervisor delivers only to a device in a fleet. The hup suite runs
+        in local mode so no seed can pass the gate.
+
+        Join the seed to a temporary fleet. Supervisor v18 has no core-next so
+        a seed with v18 also needs the supervisor pin in the next commit.
+
+        Drop this commit when the OS delivers helios without a fleet.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alex Gonzalez <alexg@balena.io>
+        signed-off-by: Alex Gonzalez <alexg@balena.io>
+      author: Alex Gonzalez
+      nested: []
+    - subject: "rollback-clear-bootcount: drop the unused parse-bootloader source"
+      hash: 7d7e88d10b0bad964a9ee24a6283ebbe7a1b2719
+      body: |
+        The script sourced rollback-parse-bootloader but used nothing from
+        it. Deleting the line removes the dependency on that mount too.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alex Gonzalez <alexg@balena.io>
+        signed-off-by: Alex Gonzalez <alexg@balena.io>
+      author: Alex Gonzalez
+      nested: []
+    - subject: "tests: anchor the rollback-health sed patterns in the smoke test"
+      hash: e427db7cf0e215941539bb05a13d1b280d3ff83c
+      body: |
+        The unanchored TIMEOUT=.* pattern also matched REBOOT_TIMEOUT=900 and
+        reduced it to 10 seconds. That shortens the altboot fallback window, so
+        rollback-health forces a reboot before rollback-altboot.service can act,
+        and the smoke test observes a recovery it caused itself.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alex Gonzalez <alexg@balena.io>
+        signed-off-by: Alex Gonzalez <alexg@balena.io>
+      author: Alex Gonzalez
+      nested: []
+    - subject: "tests: assert the extra-firmware module loads"
+      hash: 4ccada0f2fc94c1a462af05fab4edf21dfbac545
+      body: |
+        requestFirmware discarded the modprobe result. When test_firmware does
+        not load, for example on a CRC refusal under a kernel override,
+        /dev/test_firmware is missing and the request reads empty. The first
+        case then passed as "Firmware should NOT be found", which hides the
+        real cause. Return the modprobe exit code and assert it in both callers.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alex Gonzalez <alexg@balena.io>
+        signed-off-by: Alex Gonzalez <alexg@balena.io>
+      author: Alex Gonzalez
+      nested: []
+    - subject: "tests: os: connectivity: retry the interface lookup"
+      hash: 2d863d0b3172d97e8d4107d7178a80950dbe448a
+      body: |
+        The wireless test checked for the balena-wifi connection once and
+        failed while the DUT was still joining the testbot access point.
+        Retry for up to a minute before failing.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alex Gonzalez <alexg@balena.io>
+        signed-off-by: Alex Gonzalez <alexg@balena.io>
+      author: Alex Gonzalez
+      nested: []
+    - subject: "tests: add hostapp extension tests to the cloud suite"
+      hash: 82c8845d57a6588adc618a39e1032b63961f28cc
+      body: |
+        The cases activate the profiles of the release under test through the
+        API and use the supervisor of that release. The crc-gate module builds
+        with balena-engine over SSH, because a device that the cloud manages
+        cannot use balena push in local mode.
+
+        lib/extensions-common.js and the crc-gate assets are copies of the hup
+        files. A workflow fails when the copies differ.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alex Gonzalez <alexg@balena.io>
+        signed-off-by: Alex Gonzalez <alexg@balena.io>
+      author: Alex Gonzalez
+      nested: []
+    - subject: "tests: add extension hup tests from a previous release"
+      hash: e77b977e140d9393a3c9cc671205da9e016f6459
+      body: |
+        Stage the extensions of the build on the previous release. Check that
+        they survive a rollback and reach the new root after the update.
+
+        A rollback relays the kernel override ABI and the next boot forgets it.
+        helios deploys such an overlay again, but it ignores local activations,
+        so the update test withdraws and activates them first.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alex Gonzalez <alexg@balena.io>
+        signed-off-by: Alex Gonzalez <alexg@balena.io>
+      author: Alex Gonzalez
+      nested: []
+    - subject: "tests: add extension hup tests"
+      hash: 842c9f8b8a9b81a13b88c20ee2adbbb20603d6b6
+      body: |
+        Cover a hostapp extension through a host OS update, a rollback-health
+        rollback and a rollback-altboot fallback. The kernel override probe
+        checks the modules tree and builds a crc-gate module on the DUT to
+        confirm that the kernel refuses a wrong symbol CRC.
+
+        Leviathan uploads one suite directory, so the helpers that the cloud
+        suite also needs are in lib/extensions-common.js. Keep that file
+        identical in the two suites.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alex Gonzalez <alexg@balena.io>
+        signed-off-by: Alex Gonzalez <alexg@balena.io>
+      author: Alex Gonzalez
+      nested: []
+  version: 9.4.5
+  title: ""
+  date: 2026-12-21T17:30:43.809Z
+- commits:
     - subject: "conf/distro: Add udev-extraconf to BAD_RECOMMENDATIONS"
       hash: 424f81daa749ffa9e4994a5f6720bff0ba973da0
       body: |
