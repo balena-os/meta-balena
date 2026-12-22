@@ -1,4 +1,20 @@
 - commits:
+    - subject: fix kirstone exposure to cve-2026-13595
+      hash: e488c391b9b5e517280a3c3771abd288041d3230
+      body: |
+        backport patch https://github.com/util-linux/util-linux/commit/c0186f14fbdb02f64c8e0ba701ce727ea764ff4c
+        that fixes cve-2026-13595
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+        signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+      author: Yann CARDAILLAC
+      nested: []
+  version: 9.4.6
+  title: ""
+  date: 2026-12-22T14:20:57.290Z
+- commits:
     - subject: "tests: hup: join the previous release to a fleet"
       hash: 4de71352e11e5fe90821ec4d1aebb3e8916d72ff
       body: |

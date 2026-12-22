@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.4.6
+## (2026-12-22)
+
+* fix kirstone exposure to cve-2026-13595 [Yann CARDAILLAC]
+
 # v9.4.5
 ## (2026-12-21)
 
