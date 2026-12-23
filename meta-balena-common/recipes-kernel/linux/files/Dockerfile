@@ -1,4 +1,4 @@
-FROM debian:bullseye-20260824
+FROM debian:bullseye-20260824@sha256:6f519a81440354a85eb592c5f32109ab80605f6b892455983a6f618bf87fabe9
 
 # bullseye LTS ended 2026-08-31 and packages are being deleted from the live
 # mirrors while the index still advertises them, so apt 404s mid-build.
