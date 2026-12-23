@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.4.7
+## (2026-12-23)
+
+* sanitize upgrade_available [Yann CARDAILLAC]
+
 # v9.4.6
 ## (2026-12-22)
 
