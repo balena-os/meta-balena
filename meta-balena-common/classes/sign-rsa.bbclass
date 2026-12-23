@@ -2,6 +2,9 @@
 # Balena RPI signing support
 #
 
+inherit sign-api
+
+# The task that calls this must declare: [prefuncs] += "sign_api_env"
 do_sign_rsa() {
     SIGNING_ARTIFACT="${1}"
     SIGNED_ARTIFACT="${2:-"${1}.sig"}"
@@ -15,10 +18,6 @@ do_sign_rsa() {
         return 1
     fi
 
-    if [ "x${SIGN_API_KEY}" = "x" ]; then
-        bbfatal "Signing API key must be defined"
-    fi
-
     if [ "x${SIGN_RSA_KEY_ID}" = "x" ]; then
         bbfatal "RSA key ID must be defined"
     fi
@@ -29,7 +28,7 @@ do_sign_rsa() {
     # Timeout is 1 minute plus 1 minute per MB
     _timeout=$(expr 60 +  $_size / 1024 / 1024 \* 60)
     echo "{\"key_id\": \"${SIGN_RSA_KEY_ID}\", \"payload\": \"$(base64 -w 0 ${SIGNING_ARTIFACT})\"}" > "${REQUEST_FILE}"
-    if CURL_CA_BUNDLE="${STAGING_DIR_NATIVE}/etc/ssl/certs/ca-certificates.crt" curl --retry 5 --silent --show-error --max-time ${_timeout} "${SIGN_API}/rsa/sign" -X POST -H "Content-Type: application/json" -H "X-API-Key: ${SIGN_API_KEY}" -d "@${REQUEST_FILE}" --output "${RESPONSE_FILE}"; then
+    if sign_api_post_json "/rsa/sign" "${REQUEST_FILE}" "${RESPONSE_FILE}" --max-time ${_timeout}; then
         jq -r ".signature" < "${RESPONSE_FILE}" | base64 -d > "${SIGNED_ARTIFACT}"
     else
         bbfatal "Failed to sign ${SIGNING_ARTIFACT} with error $?"
