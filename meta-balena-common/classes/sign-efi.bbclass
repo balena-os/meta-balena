@@ -1,4 +1,4 @@
-inherit deploy
+inherit deploy sign-api
 
 DESTDIR ?= "${DEPLOYDIR}"
 
@@ -11,9 +11,6 @@ do_sign_efi () {
     if [ "x${SIGN_API}" = "x" ]; then
         bbnote "Signing API not defined"
         return 0
-    fi
-    if [ "x${SIGN_API_KEY}" = "x" ]; then
-        bbfatal "Signing API key must be defined"
     fi
 
     for SIGNING_ARTIFACT in ${SIGNING_ARTIFACTS}; do
@@ -31,13 +28,7 @@ do_sign_efi () {
         REQUEST_FILE=$(mktemp)
         RESPONSE_FILE=$(mktemp)
         echo "{\"key_id\": \"${SIGN_KMOD_KEY_ID}\", \"payload\": \"$(base64 -w 0 ${SIGNING_ARTIFACT})\"}" > "${REQUEST_FILE}"
-        CURL_CA_BUNDLE="${STAGING_DIR_NATIVE}/etc/ssl/certs/ca-certificates.crt" \
-            curl --fail --retry 5  "${SIGN_API}/secureboot/efi" \
-                 -X POST \
-                 -H "Content-Type: application/json" \
-                 -H "X-API-Key: ${SIGN_API_KEY}" \
-                 -d "@${REQUEST_FILE}" \
-                 -o "${RESPONSE_FILE}"
+        sign_api_post_json "/secureboot/efi" "${REQUEST_FILE}" "${RESPONSE_FILE}"
         jq -r ".signed" < "${RESPONSE_FILE}" | base64 -d > "${SIGNING_ARTIFACT}.signed"
         rm -f "${REQUEST_FILE}" "${RESPONSE_FILE}"
         if [ "${GZIP_PAYLOAD}" = "1" ]; then
@@ -55,6 +46,7 @@ do_deploy:append:class-target() {
     done
 }
 
+do_sign_efi[prefuncs] += "sign_api_env"
 do_sign_efi[network] = "1"
 do_sign_efi[depends] += " \
     curl-native:do_populate_sysroot \

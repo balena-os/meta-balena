@@ -31,9 +31,12 @@ build pipeline.
 The signing code is abstracted into different classes. The meta-balena layer
 includes signing classes that are shared between different device types:
 
+* `sign-api`: Provides access to the signing server. It carries the API key
+              in the task environment and makes the HTTP request for the
+              other signing classes.
 * `sign-efi`: Implements the signing process for EFI binaries so that they
               can be authenticated by EFI firmware.
-* `sign-gpg`: Implements the signingn process for binaries that need to be
+* `sign-gpg`: Implements the signing process for binaries that need to be
               authenticated with GPG, like grub.
 * `sign-kmod`: Implements the signing process for binaries that need to be
                authenticated by the Linux kernel, like kernel modules.
@@ -41,6 +44,12 @@ includes signing classes that are shared between different device types:
                authenticated with an RSA key.
 
 Device specific signing classes are kept in device repositories.
+
+Export `SIGN_API_KEY` in the environment of the bitbake command. Do not set it
+in `local.conf` and do not add it to `BB_ENV_PASSTHROUGH_ADDITIONS`: both put
+the key in the datastore, and then `bitbake -e` prints it. The signing classes
+above declare the `sign_api_env` prefunc for their own tasks. A task in
+a device repository that calls `do_sign_rsa` must declare that prefunc itself.
 
 # Flashing process
 

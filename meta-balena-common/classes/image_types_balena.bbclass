@@ -1,4 +1,4 @@
-inherit image_types
+inherit image_types sign-api
 
 #
 # Create a raw image that can by written onto a storage device using dd/etcher.
@@ -413,9 +413,6 @@ IMAGE_CMD:balenaos-img.sig () {
         bbnote "Signing API not defined"
         return 0
     fi
-    if [ "x${SIGN_API_KEY}" = "x" ]; then
-        bbfatal "Signing API key must be defined"
-    fi
 
     for SIGNING_ARTIFACT in ${SIGNING_ARTIFACTS}
     do
@@ -428,12 +425,13 @@ IMAGE_CMD:balenaos-img.sig () {
         REQUEST_FILE=$(mktemp)
         RESPONSE_FILE=$(mktemp)
         echo "{\"cert_id\": \"${SIGN_KMOD_KEY_ID}\", \"digest\": \"${DIGEST}\"}" > "${REQUEST_FILE}"
-        CURL_CA_BUNDLE="${STAGING_DIR_NATIVE}/etc/ssl/certs/ca-certificates.crt" curl --retry 5 --fail --silent "${SIGN_API}/cert/sign" -X POST -H "Content-Type: application/json" -H "X-API-Key: ${SIGN_API_KEY}" -d "@${REQUEST_FILE}" > "${RESPONSE_FILE}"
+        sign_api_post_json "/cert/sign" "${REQUEST_FILE}" "${RESPONSE_FILE}"
         jq -r ".signature" < "${RESPONSE_FILE}" | base64 -d > "${SIGNING_ARTIFACT}.sig"
         rm -f "${REQUEST_FILE}" "${RESPONSE_FILE}"
     done
 }
 
+do_image_balenaos_img_sig[prefuncs] += "sign_api_env"
 do_image_balenaos_img_sig[network] = "1"
 do_image_balenaos_img_sig[depends] += " \
     openssl-native:do_populate_sysroot \
