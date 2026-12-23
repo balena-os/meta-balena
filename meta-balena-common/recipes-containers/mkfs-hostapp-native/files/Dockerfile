@@ -1,4 +1,4 @@
-FROM debian:trixie
+FROM debian:13.8
 
 VOLUME /mnt/sysroot/inactive
 
