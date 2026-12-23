@@ -332,6 +332,12 @@ const verify_service_enabled_and_active = async (context, link, test) => {
 module.exports = {
     title: 'Disk watchdog test',
     run: async function(test) {
+
+        if (this.suite.deviceType.slug == 'apollo-tx2') {
+            test.comment('Skipping watchdog test - device does not include this component');
+            return;
+        }
+
         // Setup clean test environment first, as it might have been tempered by previous tests
         await cleanup_disk_watchdog_vars(this.context, this.link, test);
 
