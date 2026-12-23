@@ -83,7 +83,7 @@ EOF
 info "Health sanity check"
 
 if [ "$resin_root_part" = "$current_part_idx" ] || [ "$resin_root_part" = "$current_part_name" ]; then
-	if [ $upgrade_available -eq 1 ]; then
+	if [ "${upgrade_available}" = 1 ]; then
 		info "HUP detected. Running healthchecks after $TIMEOUT seconds"
 		sleep $TIMEOUT
 		info "Running healthchecks to see if new system is stable"
