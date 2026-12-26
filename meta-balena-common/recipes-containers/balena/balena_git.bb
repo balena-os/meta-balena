@@ -15,10 +15,10 @@ inherit goarch
 inherit pkgconfig
 inherit useradd
 
-BALENA_VERSION = "v25.0.14"
-BALENA_BRANCH = "release/v25.0"
+BALENA_VERSION = "v25.0.18"
+BALENA_BRANCH = "rebase/v25.0.18"
 
-SRCREV = "6c6670ffc353478a3c6289596a9b1f1dae22f094"
+SRCREV = "ba203ae5124e44b6c4536c616cbcd8a0debd2fa1"
 # NOTE: update patches when bumping major versions
 # [0] will have up-to-date versions, make sure poky version matches what
 # meta-balena uses
