@@ -1,4 +1,21 @@
 - commits:
+    - subject: fix verification of KERNEL_CERT during flashing
+      hash: 75a528192f21f011a8937e78ce592bcaa6d7c2fc
+      body: |
+        An empty KERNEL_CERT (no match in the kernel keyring) would produce
+        echo "" | wc -l = 1, so a empty KERNEL_CERT would have let the
+        flashing of a non balenaOS happen.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+        signed-off-by: Yann CARDAILLAC <yann.cardaillac@balena.io>
+      author: Yann CARDAILLAC
+      nested: []
+  version: 9.4.8
+  title: ""
+  date: 2026-12-29T14:03:19.804Z
+- commits:
     - subject: sanitize upgrade_available
       hash: 4b32ddd4ae975ea8e7802215102e229cf718eccd
       body: ""

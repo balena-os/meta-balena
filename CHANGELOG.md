@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.4.8
+## (2026-12-29)
+
+* fix verification of KERNEL_CERT during flashing [Yann CARDAILLAC]
+
 # v9.4.7
 ## (2026-12-23)
 
