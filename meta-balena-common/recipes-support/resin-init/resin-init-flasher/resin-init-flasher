@@ -171,7 +171,7 @@ function verify_image_signature() {
     #   this is what built-in keys have, see `man keyrings` for semantics.
     KERNEL_CERT=$(cat /proc/keys | grep -i "${BOOT_PART_CERT_HASH}" | grep "asymmetri" | grep "balenaOS" | grep "I------")
 
-    if [ $(echo "${KERNEL_CERT}" | wc -l) != "1" ]; then
+    if [ -z "${KERNEL_CERT}" ] || [ "$(printf '%s\n' "${KERNEL_CERT}" | wc -l)" -ne 1 ]; then
         fail "Unable to match '${BOOT_PART_CERT}' against the kernel trust store"
     fi
 
