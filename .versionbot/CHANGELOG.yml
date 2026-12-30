@@ -1,4 +1,17 @@
 - commits:
+    - subject: Update docker Docker tag to v19.03.15
+      hash: b99de143bc74981667877919bb4c45325a3196f5
+      body: |
+        Update docker from 19.03.10 to 19.03.15
+      footer:
+        Change-type: patch
+        change-type: patch
+      author: balena-renovate[bot]
+      nested: []
+  version: 9.4.10
+  title: ""
+  date: 2026-12-30T19:11:25.261Z
+- commits:
     - subject: "tests/disk-watchdog: Disable test on device which does not include
         this component"
       hash: 1b9a141abaa10c40f33447e1a5dfd380b967be30

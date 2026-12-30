@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.4.10
+## (2026-12-30)
+
+* Update docker Docker tag to v19.03.15 [balena-renovate[bot]]
+
 # v9.4.9
 ## (2026-12-30)
 
