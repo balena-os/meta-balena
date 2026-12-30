@@ -1,6 +1,11 @@
 Change log
 -----------
 
+# v9.4.9
+## (2026-12-30)
+
+* tests/disk-watchdog: Disable test on device which does not include this component [Alexandru]
+
 # v9.4.8
 ## (2026-12-29)
 

@@ -1,4 +1,19 @@
 - commits:
+    - subject: "tests/disk-watchdog: Disable test on device which does not include
+        this component"
+      hash: 1b9a141abaa10c40f33447e1a5dfd380b967be30
+      body: ""
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Alexandru Costache <alexandru@balena.io>
+        signed-off-by: Alexandru Costache <alexandru@balena.io>
+      author: Alexandru
+      nested: []
+  version: 9.4.9
+  title: ""
+  date: 2026-12-30T10:30:25.219Z
+- commits:
     - subject: fix verification of KERNEL_CERT during flashing
       hash: 75a528192f21f011a8937e78ce592bcaa6d7c2fc
       body: |
