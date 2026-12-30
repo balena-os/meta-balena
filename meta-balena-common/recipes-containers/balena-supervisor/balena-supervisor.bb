@@ -36,7 +36,7 @@ FILES:${PN} += " \
 	/usr/lib/balena-supervisor \
 	"
 
-DEPENDS += "jq-native curl-native"
+DEPENDS += "jq-native curl-native ca-certificates-native"
 
 RDEPENDS:${PN} = " \
 	balena \
@@ -69,9 +69,9 @@ api_fetch_supervisor_image() {
 	_arch=$(jq --raw-output '.arch' "${TOPDIR}/../${DEVICE_TYPE}.json")
 	_api_env="${BALENA_API_ENV}"
 	_token="${BALENA_API_TOKEN}"
-	[ -z "${_token}" ] && [ -f "~/.balena/token" ] && _token=$(cat "~/.balena/token") || true
 
-	curl -X GET --silent -k \
+	CURL_CA_BUNDLE="${STAGING_DIR_NATIVE}/etc/ssl/certs/ca-certificates.crt" \
+	curl -X GET --silent --show-error --fail \
 	"https://api.${_api_env}/v6/supervisor_release?\$top=1&\$select=image_name&\$filter=(supervisor_version%20eq%20%27${_version}%27)%20and%20(is_for__device_type/any(ifdt:ifdt/is_of__cpu_architecture/any(ioca:ioca/slug%20eq%20%27${_arch}%27)))" \
 	-H "Content-Type: application/json" \
 	-H "Authorization: Bearer ${_token}" | jq -r '.d[].image_name'
