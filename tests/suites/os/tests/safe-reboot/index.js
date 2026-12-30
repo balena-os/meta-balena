@@ -84,6 +84,78 @@ module.exports = {
 			},
 		},
 		{
+			title: 'Respect reboot locks',
+			run: async function(test) {
+				let result = '';
+				// Marker in tmpfs: it disappears once the device has rebooted
+				await this.worker.executeCommandInHostOS(
+					'touch /tmp/reboot-check',
+					this.link,
+				)
+				// Hold the reboot lock from a transient unit, detached from the SSH
+				// session: flock keeps the lock while `sleep infinity` runs.
+				// --collect removes the unit even if it fails.
+				await this.worker.executeCommandInHostOS(
+					`mkdir -p /tmp/balena-supervisor/services/test/ && \
+					systemd-run --collect --unit=test-reboot-lock \
+					flock -n /tmp/balena-supervisor/services/test/reboot.lock sleep infinity`,
+					this.link,
+				)
+				// systemd-run returns before flock holds the lock: wait for it,
+				// otherwise safe_reboot could reboot right away
+				await this.utils.waitUntil(async () => {
+					result = await this.worker.executeCommandInHostOS(
+						'flock -n /tmp/balena-supervisor/services/test/reboot.lock true; echo $?',
+						this.link,
+					);
+					return result === '1';
+				}, false, 10, 1000);
+				await this.worker.executeCommandInHostOS(
+					'nohup /usr/libexec/safe_reboot > /dev/null 2>&1 &',
+					this.link,
+				)
+				await this.utils.waitUntil(async () => {
+					result = await this.worker.executeCommandInHostOS(
+						'journalctl -n 20 | grep -q -e "/tmp/balena-supervisor/services/test/reboot.lock exists"; echo $?',
+						this.link,
+					);
+					return result === '0';
+				},false, 20, 1000);
+				test.is(
+					result,
+					'0',
+					'Safe reboot waiting on reboot lock'
+				);
+				result = await this.worker.executeCommandInHostOS(
+					'[[ -f /tmp/reboot-check ]] && echo "pass"',
+					this.link,
+				)
+				test.is(
+					result,
+					'pass',
+					'Should not reboot while reboot lock is held'
+				);
+
+				// Stopping the unit kills flock and releases the lock
+				await this.worker.executeCommandInHostOS(
+					'systemctl stop test-reboot-lock',
+					this.link,
+				)
+				await this.utils.waitUntil(async () => {
+					result = await this.worker.executeCommandInHostOS(
+						'[[ ! -f /tmp/reboot-check ]] && echo "pass"',
+						this.link,
+					);
+					return result === 'pass';
+				}, false, 10, 1000);
+				test.is(
+					result,
+					'pass',
+					'Should reboot when reboot lock is released'
+				);
+			},
+		},
+		{
 			title: 'Override update locks',
 			run: async function(test) {
 				let ip = await this.worker.ip(this.link);
