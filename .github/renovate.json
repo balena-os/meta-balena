@@ -55,6 +55,12 @@
       "matchDepNames": ["balena-supervisor"],
       "matchUpdateTypes": ["major"],
       "commitBody": "Update {{depName}} from {{currentVersion}} to {{newVersion}}\n\nChange-type: minor"
+    },
+    {
+      "description": "Cap docker-disk dind at the balenaEngine major (BALENA_VERSION in balena_git.bb). Move the cap when the engine moves. Keep it a regex: a semver range like <26 rejects -dind tags as prereleases",
+      "matchFileNames": ["meta-balena-common/recipes-containers/docker-disk/files/Dockerfile"],
+      "matchPackageNames": ["docker"],
+      "allowedVersions": "/^(19|2[0-5])\\./"
     }
   ]
 }
