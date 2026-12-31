@@ -17,7 +17,7 @@ _check_locks_and_reboot() {
   fi
 
   if [ -d "/tmp/balena-supervisor/services" ]; then
-    locks=$(find /tmp/balena-supervisor/services -name updates.lock)
+    locks=$(find /tmp/balena-supervisor/services -name updates.lock -o -name reboot.lock)
     # Check all user service locks in their directories, if none exists
     # lock for each service directory.
     for lock in ${locks}; do

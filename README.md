@@ -145,6 +145,14 @@ This is independent from the application update lock mechanism managed by the Su
 
 During critical operations, both mechanisms should be used together for full protection. For details on the application update lock and how to combine both, see the online [update locking documentation](https://docs.balena.io/learn/deploy/release-strategy/update-locking).
 
+#### Reboot-only lock
+
+`safe_reboot` also waits while a process holds an exclusive `flock()` on `/tmp/balena/reboot.lock` in any of the containers. It treats this lock exactly like the `flock()` on `/tmp/balena/updates.lock`: the reboot at the end of a host OS update is delayed until the lock is released, unless the update lock override is set.
+
+Holding it delays the host OS update reboot without blocking application updates, which is useful for services using the `hand-over` update strategy.
+
+Only a held `flock()` delays the reboot. The existence of the file alone has no effect.
+
 #### Creating the flock
 
 ##### Shell
