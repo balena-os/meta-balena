@@ -2,7 +2,7 @@ DESCRIPTION = "Balena db hashes for UEFI secure boot"
 LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://${BALENA_COREBASE}/COPYING.Apache-2.0;md5=89aea4e17d99a7cacdbeed46a0096b10"
 
-inherit allarch deploy
+inherit allarch deploy sign-api
 
 EXCLUDE_FROM_WORLD = "1"
 INHIBIT_DEFAULT_DEPS = "1"
@@ -32,15 +32,9 @@ do_get_db() {
     REQUEST_FILE=$(mktemp)
     echo "{\"signing_key_id\": \"${FIRST_KEK}\", \"esl\": \"$(base64 -w 0 ${DEST_DIR}/db.esl)\", \"append\": true}" > "${REQUEST_FILE}"
 
-    export CURL_CA_BUNDLE="${STAGING_DIR_NATIVE}/etc/ssl/certs/ca-certificates.crt"
     for EFI_VAR in db dbx; do
         RESPONSE_FILE=$(mktemp)
-        curl --fail "${SIGN_API}/secureboot/${EFI_VAR}" \
-            -X POST \
-            -H "Content-Type: application/json" \
-            -H "X-API-Key: ${SIGN_API_KEY}" \
-            -d "@${REQUEST_FILE}" \
-            -o "${RESPONSE_FILE}"
+        sign_api_post_json "/secureboot/${EFI_VAR}" "${REQUEST_FILE}" "${RESPONSE_FILE}"
 
         jq -r ".auth" < "${RESPONSE_FILE}" | base64 -d > "${DEST_DIR}/${EFI_VAR}.auth"
         rm -f "${RESPONSE_FILE}"
@@ -49,6 +43,7 @@ do_get_db() {
     rm -f "${REQUEST_FILE}"
 }
 do_get_db[cleandirs] = "${B}"
+do_get_db[prefuncs] += "sign_api_env"
 do_get_db[network] = "1"
 addtask get_db before do_build
 do_get_db[depends] += " \
