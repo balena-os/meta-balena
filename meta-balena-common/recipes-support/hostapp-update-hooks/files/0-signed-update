@@ -171,10 +171,8 @@ updatePCRPolicy() {
     sync
 }
 
-updateUEFIKeys() {
+updateUEFIdb() {
     info "Appending db.auth to the UEFI db"
-    # This only updates db at this moment
-    # PK and KEK need to be implemented
     DB_SYSFS_FILE="db-d719b2cb-3d3a-4596-a3bc-dad00e67656f"
     chattr -i "${EFIVARS_MOUNTDIR}/${DB_SYSFS_FILE}"
     efi-updatevar -a -f "/resin-boot/balena-keys/db.auth" db
@@ -193,6 +191,31 @@ updateUEFIKeys() {
     cp -a "${ACTIVE_DBX_FILE}" "${DEST_FILE}"
     sig-list-to-certs "${ACTIVE_ESL_FILE}" "${DEST_FILE}" >/dev/null
     sync
+}
+
+updateUEFIcert() {
+    VAR="$1"
+
+    case "${VAR}" in
+        PK|KEK) ;;
+        *)
+            error "Usage: $0 VAR"
+            error "VAR can be 'PK' or 'KEK'"
+            return 1
+        ;;
+    esac
+
+    # Only attempt to update the variable if it's actually changed
+    if efi-readvar -v "${VAR}" -o /proc/self/fd/1 | cmp -s - "/resin-boot/balena-keys/${VAR}.esl"; then
+        debug "${VAR} is unchanged, nothing to do"
+        return 0
+    fi
+
+    info "Replacing UEFI ${VAR} with ${VAR}.auth"
+    SYSFS_FILE="${VAR}-8be4df61-93ca-11d2-aa0d-00e098032b8c"
+    chattr -i "${EFIVARS_MOUNTDIR}/${SYSFS_FILE}"
+    efi-updatevar -f "/resin-boot/balena-keys/${VAR}.auth" "${VAR}"
+    chattr +i "${EFIVARS_MOUNTDIR}/${SYSFS_FILE}"
 }
 
 # Only applicable on UEFI systems
@@ -220,15 +243,26 @@ fi
 
 # Only update if signatures are in place
 if [ -f "/resin-boot/EFI/BOOT/grub-luks.cfg.sig" ]; then
+    # Update PK and KEK before updatePCRPolicy, which uses the values to predict PCR7
+    if [ "${DURING_UPDATE}" != 1 ]; then
+        info "Not updating UEFI PK or KEK outside an update"
+    elif [ "${ROLLBACK}" = 1 ]; then
+        info "Not updating UEFI PK or KEK during a rollback"
+    else
+        # PK first, new KEK is signed with it
+        updateUEFIcert PK
+        updateUEFIcert KEK
+    fi
+
     updatePCRPolicy
 
     # Do not update UEFI keys during rollbacks
     if [ "${DURING_UPDATE}" != 1 ]; then
-        info "Not updating UEFI keys outside an update"
+        info "Not updating UEFI db or dbx outside an update"
     elif [ "${ROLLBACK}" = 1 ]; then
-        info "Not updating UEFI keys during a rollback"
+        info "Not updating UEFI db or dbx during a rollback"
     else
-        updateUEFIKeys
+        updateUEFIdb
     fi
 
     umountEfiVars
